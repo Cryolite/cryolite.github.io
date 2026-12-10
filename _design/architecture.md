@@ -152,7 +152,8 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 54. **`reference-location: margin` は，HTML の文書の配置を変え，余白の注が重なることがある．** 幅の広い画面（1400 px）では，注が本文の右の余白に置かれ，ページ全体が左に寄る．幅 1000 px では本文の幅が狭くなる（1 行約 43 字が約 35 字になった）．狭い画面（540 px）では，注は参照した段落の直後に挟まる．長い注の近くに次の注があると，余白で 2 つの注が重なった（1400 px）．脚注（既定）では，番号にポインタを重ねると注の内容が浮かんで表示される（`footnotes-hover` の既定は `true`）【実験：Windows 11 の Chrome．2026-12-10】．→ U37．
 55. **`reference-location: margin` を PDF にも効かせると，本サイトの版面では傍注が崩れる．** Quarto は `sidenotes` パッケージで注を余白に置く．本文 41 字を左右中央に置く版面（§9.5.3）では余白が狭く，注が 1 字ずつ縦に並んでページからはみ出し，長い注の一部はページの下端から外れて見えなくなった（LaTeX のログに行のはみ出しが 177 件）．`format: html: reference-location: margin` と HTML だけに指定すると，PDF は脚注のままになる【実験：2026-12-10】．→ U37．
 56. **Quarto は，404 ページ（`404.qmd`）のサイト内のリンクと資源を，サイトの根からの絶対パスで出力する．** 本文のリンクは `/./articles/index.html`，スタイルシートとスクリプトは `/site_libs/…` となり，`quarto:offset` は `/` になる．存在しない深い階層の URL（`/articles/no-such-work/v9.9/`）に 404 ページを返す試験用のサーバーで，表示とリンクが正しいことを確かめた．404 ページは，検索の索引（`search.json`）とサイトマップに含まれない【実験：2026-12-10】．サイトをドメインの根（`https://cryolite.net/`）で公開する前提で成り立つ．→ §10.4．
-57. **GitHub Pages は，デプロイが 1 つもない状態でも，独自ドメインの設定と HTTPS の証明書の発行ができた．** 公開元を GitHub Actions にし，以前の Jekyll 版を取り下げ，ワークフローのデプロイを止めた状態で，独自ドメイン `cryolite.net` を設定し，DNS のレコードを加えると，Let's Encrypt の証明書（`cryolite.net` と `www.cryolite.net`）が発行された．`https://cryolite.net/` は 404 を返し，`www` からは `https://cryolite.net/` に転送された．Enforce HTTPS を有効にしても，`http://cryolite.net/` は転送されずに 404 を返した【実験：2026-12-11】．→ §13.4．
+57. **GitHub Pages は，デプロイが 1 つもない状態でも，独自ドメインの設定と HTTPS の証明書の発行ができた．** 公開元を GitHub Actions にし，以前の Jekyll 版を取り下げ，ワークフローのデプロイを止めた状態で，独自ドメイン `cryolite.net` を設定し，DNS のレコードを加えると，Let's Encrypt の証明書（`cryolite.net` と `www.cryolite.net`）が発行された．`https://cryolite.net/` は 404 を返し，`www` からは `https://cryolite.net/` に転送された．Enforce HTTPS を有効にしても，`http://cryolite.net/` は転送されずに 404 を返した【実験：2026-12-11】．同じ日に，デプロイを有効にして最初のデプロイが済んだ後には，`http://cryolite.net/` は `https://cryolite.net/` に 301 で転送された．デプロイがなかったためか，設定の反映に時間がかかったためかは分からない【実験：2026-12-11】．→ §13.4．
+58. **Quarto が生成する Bootstrap のスタイルシートは，ローカルのビルドと CI のビルドとで規則の並び順が違った．** 同じコミットを，ローカル（Ubuntu 26.04 / WSL 2）と CI（`ubuntu-26.04` のランナー）で `quarto render --to html` でビルドすると，`site_libs/bootstrap/bootstrap-<ハッシュ>.min.css` の大きさと規則の集合は同じだったが，bslib の規則（`.bslib-…`，`.tab-content>….html-fill-container` など）の位置が違い，このためファイル名のハッシュも違った．HTML は，このファイル名を除いて一致した．原因は調べていない．サイトマップの日時（`lastmod`），検索の索引（`search.json`）の項目の並び順，フィードの生成日時（`lastBuildDate`）も，ビルドのたびに変わる【実験：2026-12-11】．→ §13.4．
 
 ---
 
@@ -1335,8 +1336,9 @@ CI での手順の概略（PDF の検査ジョブを追加するとき．F2）�
   - 版の検査は，push 前のコミット（SHA-256 形式の 64 桁の ID）を比較の基準として合格した．取得したリポジトリが SHA-256 形式で，履歴をすべて含んでいたことを示す．
   - ワークフローが出力する Git の版とリポジトリの形式のログは，GitHub の API では認証なしに読めなかった（HTTP 403）．ブラウザでは，実行のページの「Show Git and repository object format」の手順で読める．
 - **ruleset によるタグの保護**（P19 の一部．2026-12-11 確認）：tag ruleset が，SHA-256 形式のリポジトリでも，版タグの作成を許し，更新と削除を拒否した（§13.4 の手順 6）【実験】．
-- **未確認**：Pages のデプロイ（`actions/deploy-pages`），その他の道具が SHA-256 形式のリポジトリで動作するか．段階 3 でデプロイを有効にするときに確かめる（P19）．
-  - `actions/checkout` v7.0.1 のソースは，GitHub の API でリポジトリの形式を調べ，SHA-256 形式なら `git init --object-format=sha256` で作業用のリポジトリを作る【ソースの確認：`src/git-source-provider.ts`，`src/git-command-manager.ts`．2026-12-10】．実際の動作は，CI を push した後に確かめる．ワークフローは，Git の版とリポジトリの形式（`git rev-parse --show-object-format`）をログに出す．
+- **Pages のデプロイ**（P19 の一部．2026-12-11 確認）：デプロイを有効にした後の最初の実行（main への push．https://github.com/Cryolite/cryolite.github.io/actions/runs/48655565699 ）で，build と deploy（`actions/deploy-pages` v5.0.1）の両方のジョブが成功し，サイトが https://cryolite.net/ で公開された（§13.4）【実験】．
+- **`actions/checkout` の仕組み**：v7.0.1 のソースは，GitHub の API でリポジトリの形式を調べ，SHA-256 形式なら `git init --object-format=sha256` で作業用のリポジトリを作る【ソースの確認：`src/git-source-provider.ts`，`src/git-command-manager.ts`．2026-12-10】．ワークフローは，Git の版とリポジトリの形式（`git rev-parse --show-object-format`）をログに出す．
+- **未確認**：その他の道具（F1〜F3，F6 で導入を検討するものなど）が SHA-256 形式のリポジトリで動作するか．導入するときに確かめる（P19）．
 
 ---
 
@@ -1406,8 +1408,8 @@ GitHub Pages の公開元を「GitHub Actions」にする．`actions/upload-page
    - 加えたレコード（すべて TTL 300 秒）：apex の A（4 つ）と AAAA（4 つ），`www` の CNAME（`cryolite.github.io`），検証用の TXT．Google と Cloudflare の公開 DNS（DNS over HTTPS）で，すべて設定どおりに引けること，メールのレコードが変わっていないことを確かめた【実験：2026-12-11】．
 4. Settings → Pages → Custom domain に `cryolite.net` を設定し，証明書が発行されたら「Enforce HTTPS」を有効にする（**実施済み**．2026-12-11．著者）．
    - デプロイが 1 つもない状態でも，独自ドメインを設定でき，証明書が発行された（§3.3 の 57）．証明書は Let's Encrypt が発行したもので，`cryolite.net` と `www.cryolite.net` の両方を含む【実験：2026-12-11】．
-   - `http://www.cryolite.net/` と `https://www.cryolite.net/` は，`https://cryolite.net/` に 301 で転送される（U15）．`https://cryolite.net/` は，デプロイがないので 404 を返す【実験：2026-12-11】．
-   - Enforce HTTPS を有効にした後も，`http://cryolite.net/` は HTTPS に転送されず 404 を返した【実験：2026-12-11】．デプロイがないためか，設定の反映を待っているためかは分からない．デプロイを有効にした後に確かめ直す．
+   - `http://www.cryolite.net/` と `https://www.cryolite.net/` は，`https://cryolite.net/` に 301 で転送される（U15）．デプロイを有効にする前は，`https://cryolite.net/` は 404 を返した【実験：2026-12-11】．
+   - Enforce HTTPS を有効にした後も，`http://cryolite.net/` は HTTPS に転送されず 404 を返した【実験：2026-12-11】．デプロイを有効にして最初のデプロイが済んだ後には，`https://cryolite.net/` に 301 で転送された（下の「デプロイの有効化」）．デプロイがなかったためか，設定の反映に時間がかかったためかは分からない（§3.3 の 57）．
 5. 環境 `github-pages` のデプロイを main ブランチに限定する（**設定済み**）．この環境は，リポジトリを作ったときに GitHub が作ったものとみられ（作成日時は 2026-12-10 07:55 UTC），初めから，デプロイできるブランチを選んだものだけに限り，`main`（ブランチ）の 1 件だけを許す設定になっていた（GitHub の公開 API で確認．2026-12-11）．著者の操作は要らなかった．
 6. ruleset で版タグの更新と削除を禁止する（I4．U14）（**実施済み**．2026-12-11．著者）．
    - Settings → Rules → Rulesets → New ruleset → New tag ruleset で作る．Ruleset name は `version-tags` などとし，Enforcement status は Active とする．
@@ -1422,6 +1424,15 @@ GitHub Pages の公開元を「GitHub Actions」にする．`actions/upload-page
      4. 2 と 3 は，リポジトリの管理者である著者の鍵で送った．除外の一覧が空なら，管理者でも版タグを動かしたり消したりできない．
      5. 著者が ruleset を Disabled にすると，削除の push は成功した．試験用のタグを GitHub と手元から消した後，著者が ruleset を Active に戻した．
      - SHA-256 形式のリポジトリでも，以上のとおり設計どおりに働いた（P19）．
+
+**デプロイの有効化**：手順 1〜6 の後に，著者の指示で AI がワークフローのデプロイを有効にした（2026-12-11．§13.2）．最初のデプロイ（https://github.com/Cryolite/cryolite.github.io/actions/runs/48655565699 ．build と deploy の両方のジョブが成功した）の後に，次のことを確かめた【実験：2026-12-11】．
+
+- https://cryolite.net/ のトップ，各種別の一覧，版の公開履歴，方針のページ，著者について，フィード（`index.xml`），サイトマップ，検索の索引（`search.json`）は 200 を返す．
+- 存在しない URL は 404 を返し，404 ページ（§10.4）を表示する．`CLAUDE.md` や `_design/` は公開されない（404 を返す）．
+- `http://cryolite.net/`，`http://www.cryolite.net/`，`https://www.cryolite.net/`，`https://cryolite.github.io/` は，`https://cryolite.net/` に 301 で転送される．`http://cryolite.net/articles/` と `https://cryolite.github.io/articles/` は `https://cryolite.net/articles/` に転送され，パスは保たれる．
+- 配信された HTML は，同じコミットからのローカルのビルドと，Bootstrap のスタイルシートのファイル名を除いて一致した．スタイルシートは規則の並び順だけが違った（§3.3 の 58）．
+- 証明書は Let's Encrypt が発行したもので，`cryolite.net` と `www.cryolite.net` を含む（有効期限は 2027-03-10）．
+- Windows の Chrome で，ナビゲーション，フッター，404 ページが正しく表示された．文献がまだないので，トップページはナビゲーションとフッターだけである．
 
 リポジトリに `CNAME` ファイルは置かない（独自の Actions ワークフローでは無視される．§3.2）．
 
@@ -1905,7 +1916,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | P16 | ~~HTML 版で日本語の書名が擬似斜体で表示されることの抑制~~ 和文の斜体を疑似斜体とする決定（§9.5）と整合するので，抑制しない |
 | P17 | ~~HTML 版の入れ子の強調の表示~~ **決定（2026-12-10）**：PDF 版に揃え，入れ子の深さに応じて正体と斜体を交互に切り替える．太字とは独立に扱う（§9.5.4） |
 | P18 | ~~MathJax での `\mathscr` の表示~~ 確かめた（2026-12-10）．MathJax の文書では，`\mathscr` は base パッケージにあり，追加の拡張なしで使える【文書：https://docs.mathjax.org/en/latest/input/tex/macros/index.html，2026-12-10 確認】．試験用のページで，HTML 版では `\mathcal` と字形が区別されることを著者がブラウザで確かめた．PDF 版では同じ字形になる（§9.5.5） |
-| P19 | SHA-256 形式のリポジトリでの GitHub Actions（`actions/checkout` など），Pages のデプロイ，ruleset によるタグの保護，その他の道具の動作（§12.6）．GitHub Actions のビルドと検査（2026-12-10）と，ruleset によるタグの保護（2026-12-11）は確かめた（§12.6，§13.4 の手順 6）．Pages のデプロイはデプロイを有効にするときに確かめる |
+| P19 | SHA-256 形式のリポジトリでの GitHub Actions（`actions/checkout` など），Pages のデプロイ，ruleset によるタグの保護，その他の道具の動作（§12.6）．GitHub Actions のビルドと検査（2026-12-10），ruleset によるタグの保護（2026-12-11），Pages のデプロイ（2026-12-11）は確かめた（§12.6，§13.4）．その他の道具は，導入するときに確かめる |
 
 ### 18.3 将来の検討事項
 
@@ -1937,7 +1948,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | 0.10 | 強調，定理の本文，等幅の和文の実装（PDF 版と HTML 版．**実施済み**．§9.5.2，§9.5.4） | AI（著者の指示による） |
 | 1 | PoC（**実施済み**．2026-12-10．結果は §18.2，判断が必要な事項は U27〜U37）：使い捨ての試験サイトで，未解決の事項（P1，P2，P4〜P8，P10〜P12，P14，P18）を検証する（P3 は実装済み，P9 は不要．PDF エンジンは LuaLaTeX に決定済み．T5） | AI（著者の指示による） |
 | 2 | 骨格の実装：`_quarto.yml`，種別ディレクトリ，一覧，about，policies，404，テーマ，`_language.yml`，template partial，CI（ビルドと検査のみ．デプロイは無効にしておく．SHA-256 形式での動作を確かめる．P19）（**実施済み**．2026-12-10〜11．一覧，ナビゲーション，論考の共通設定，書体，版の公開履歴，研究ノートの告知，404 ページ，CI を実装した．CI を push し，SHA-256 形式のリポジトリでのビルドと検査を確かめた（P19 の一部）．「著者について」の本文は後回しにし，空のページのまま進める（U41）） | AI（著者の指示による） |
-| 3 | 公開の準備：GitHub と DNS の設定（§13.4），デプロイの有効化（**実施済み**．2026-12-10〜11．§13.4 の手順 1〜6 は著者が行い，デプロイは著者の指示で AI が有効にした（2026-12-11）） | 著者 |
+| 3 | 公開の準備：GitHub と DNS の設定（§13.4），デプロイの有効化（**実施済み**．2026-12-10〜11．§13.4 の手順 1〜6 は著者が行い，デプロイは著者の指示で AI が有効にした（2026-12-11）．最初のデプロイで，サイトが https://cryolite.net/ で公開されたことを確かめた（§13.4，P19）） | 著者 |
 | 4 | 最初のコンテンツの公開 | 著者 |
 | 5 | 検査の自動化（F1 から F3） | AI（著者の指示による） |
 
@@ -2076,3 +2087,4 @@ GitHub
 | 2026-12-11 | §13.4 の手順 2〜5 の結果を記録した（著者が実施．ドメインの検証，DNS のレコードの追加，独自ドメイン，Enforce HTTPS．手順 5 は初めから設定済みだった）．実施の順序を GitHub の文書に合わせて注記し，Route 53 のホストゾーンの構成，DNS と証明書と転送の確認結果を記録した．あわせて §3.3，§13.4，§19 を更新した |
 | 2026-12-11 | 版タグの ruleset を作成し（§13.4 の手順 6．著者），試験用のタグで，作成は通り，更新と削除は管理者でも拒否され，ruleset を止めれば削除できることを確かめた（SHA-256 形式のリポジトリでの動作を含む．P19 の一部）．あわせて §11.5，§12.6，§13.4，P19，§19 を更新した |
 | 2026-12-11 | デプロイを有効にした（著者の指示による）．ワークフローの `deploy` ジョブを，成果物を作るときと同じ条件（main への push と，main での手動の実行）で実行するようにした．これにより段階 3 を実施済みとした．あわせて §7，§13.2，§19 を更新した |
+| 2026-12-11 | 最初のデプロイの結果を記録した（Pages のデプロイの成功，`http://cryolite.net/` から HTTPS への転送，配信された内容とローカルのビルドとの比較）．P19 のうち Pages のデプロイを確かめた（その他の道具は導入するときに確かめる）．あわせて §3.3，§12.6，§13.4，P19，§19 を更新した |

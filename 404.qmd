@@ -1,0 +1,20 @@
+---
+# 404 ページ（_design/architecture.md §10.4）．本文は著者が承認した文案（U41．2026-12-10）．
+title: "ページが見つかりません"
+# 付録の「ライセンス」欄と「著作権」欄を出さない（U20）．全ページのフッターにライセンスの表示がある．
+appendix-style: none
+---
+
+お探しのページは見つかりませんでした．URL の入力やリンクに誤りがないかご確認ください．
+
+版番号を持つ文献には，最新版を指す恒久的な URL と，各版を指す固定 URL を設けています（[版管理規約](/policies/versioning/index.qmd)）．次のページからも探せます．
+
+- [著作](/works/index.qmd)：各著作の最新版
+- [版の公開履歴](/versions/index.qmd)：各著作の過去の版
+- [エッセイ](/essays/index.qmd)，[研究ノート](/notes/index.qmd)，[プロジェクト](/projects/index.qmd)
+
+画面上部の検索も使えます．
+
+::: {lang="en"}
+The page you requested could not be found. Please check the URL, or start from the [home page](/index.qmd).
+:::

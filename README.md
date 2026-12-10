@@ -2,8 +2,8 @@
 
 Cryolite による学術的・知的出版のためのリポジトリです．https://cryolite.net/ で公開する Web サイトの原稿とビルド設定を管理します．
 
-> **現状：公開の準備中**
-> サイトの骨格を実装しました．サイトはまだ公開していません．ライセンス表示，版の表示と検査，引用，PDF の組版，HTML 版の強調と定理の表示，一覧とナビゲーション，CI（ビルドと検査）を実装済みです．設計は [_design/architecture.md](_design/architecture.md) にまとめています（2026-12-10 に承認）．
+> **現状：サイトを公開しました（文献はまだありません）**
+> サイトを https://cryolite.net/ で公開しています．論考，エッセイ，研究ノート，プロジェクトはまだありません．ライセンス表示，版の表示と検査，引用，PDF の組版，HTML 版の強調と定理の表示，一覧とナビゲーション，CI（ビルド，検査，デプロイ）を実装済みです．設計は [_design/architecture.md](_design/architecture.md) にまとめています（2026-12-10 に承認）．
 
 ## 目的
 
@@ -89,7 +89,7 @@ _templates/        Quarto の template partial，PDF のプリアンブル，HTM
 _tests/            組版テスト用の文献（サイトには出力しません）
 scripts/           検査，CSL の生成，フォントの取得，組版テストのスクリプト
 _design/           設計文書（サイトには出力しません）
-.github/workflows/ 版の検査，ビルド，デプロイ（デプロイは未有効）
+.github/workflows/ 版の検査，ビルド，デプロイ
 LICENSES/          ライセンス文（MIT，CC BY 4.0，CC BY-SA 3.0）
 LICENSE            CC BY 4.0 のライセンス文（LICENSES/CC-BY-4.0.txt の複製．GitHub での表示用）
 LICENSE-CODE       MIT License のライセンス文（LICENSES/MIT.txt の複製．GitHub での表示用）

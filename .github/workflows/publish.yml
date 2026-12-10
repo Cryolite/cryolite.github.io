@@ -1,6 +1,6 @@
 # サイトのビルド，検査，デプロイ（_design/architecture.md §13）．
 # - main への push と PR で，版の検査とサイトのビルド（HTML だけ）を行い，警告があれば失敗にする．
-# - デプロイは段階 3（§19）で有効にする．それまでは deploy ジョブを実行しない．
+# - main への push（と main での手動の実行）では，ビルドしたサイトを GitHub Pages にデプロイする（§13）．
 # - アクションはコミット SHA で固定し，タグ名をコメントに書く（§12.2）．
 name: Publish
 
@@ -94,9 +94,9 @@ jobs:
           path: _site
 
   deploy:
-    # デプロイは段階 3（_design/architecture.md §19）で，GitHub と DNS の設定（§13.4）の後に有効にする．
-    # 有効にするときは，次の行を if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' にする．
-    if: false
+    # main への push（と main での手動の実行）でだけデプロイする．成果物を作る条件と同じにする．
+    # 環境 github-pages も，main からのデプロイだけを許す設定にしてある（_design/architecture.md §13.4 の手順 5）．
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-26.04
     permissions:

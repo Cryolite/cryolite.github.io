@@ -1134,7 +1134,7 @@ CI は `quarto render --to html` でサイト全体を生成する．論考の�
 | I1 | 版ディレクトリの `index.qmd`，資源，PDF は，追加した後に変更・削除しない | V7（実装済み） |
 | I2 | 版ディレクトリの原稿は，タグ `articles/<slug>/vX.Y` の時点の `articles/<slug>/` の原稿一式と一致する（版ディレクトリと `_metadata.yml` を除く） | 未実装（F1） |
 | I3 | main 上の `articles/<slug>/` の原稿は，最新の版ディレクトリと一致する（main ＝ 公開状態） | V6（実装済み） |
-| I4 | 版タグは移動・削除しない | GitHub の ruleset によるタグの保護（著者が設定する．§13.4 の手順 6．U14） |
+| I4 | 版タグは移動・削除しない | GitHub の ruleset によるタグの保護（§13.4 の手順 6．U14．2026-12-11 に設定し，試験で確かめた） |
 | I5 | front matter の重複値（`citation.version`，URL とファイル名中の版番号，`date-modified` と `citation.issued`）が一致する | V3（実装済み） |
 
 版タグの名前と保護（U14．2026-12-11 決定）：
@@ -1334,7 +1334,8 @@ CI での手順の概略（PDF の検査ジョブを追加するとき．F2）�
 - **GitHub Actions**（P19 の一部．2026-12-10 確認）：最初の CI の実行（main への push．https://github.com/Cryolite/cryolite.github.io/actions/runs/48563275583 ）が `ubuntu-26.04` のランナーで成功した．リポジトリの取得（`actions/checkout` v7.0.1），Quarto の導入，版の検査，HTML のビルド，警告の検査，Pages 用の成果物の作成（`actions/upload-pages-artifact` v5.0.0）のすべての手順が成功した【実験】．
   - 版の検査は，push 前のコミット（SHA-256 形式の 64 桁の ID）を比較の基準として合格した．取得したリポジトリが SHA-256 形式で，履歴をすべて含んでいたことを示す．
   - ワークフローが出力する Git の版とリポジトリの形式のログは，GitHub の API では認証なしに読めなかった（HTTP 403）．ブラウザでは，実行のページの「Show Git and repository object format」の手順で読める．
-- **未確認**：Pages のデプロイ（`actions/deploy-pages`），ruleset によるタグの保護，その他の道具が SHA-256 形式のリポジトリで動作するか．段階 3 でデプロイを有効にするときに確かめる（P19）．
+- **ruleset によるタグの保護**（P19 の一部．2026-12-11 確認）：tag ruleset が，SHA-256 形式のリポジトリでも，版タグの作成を許し，更新と削除を拒否した（§13.4 の手順 6）【実験】．
+- **未確認**：Pages のデプロイ（`actions/deploy-pages`），その他の道具が SHA-256 形式のリポジトリで動作するか．段階 3 でデプロイを有効にするときに確かめる（P19）．
   - `actions/checkout` v7.0.1 のソースは，GitHub の API でリポジトリの形式を調べ，SHA-256 形式なら `git init --object-format=sha256` で作業用のリポジトリを作る【ソースの確認：`src/git-source-provider.ts`，`src/git-command-manager.ts`．2026-12-10】．実際の動作は，CI を push した後に確かめる．ワークフローは，Git の版とリポジトリの形式（`git rev-parse --show-object-format`）をログに出す．
 
 ---
@@ -1408,13 +1409,19 @@ GitHub Pages の公開元を「GitHub Actions」にする．`actions/upload-page
    - `http://www.cryolite.net/` と `https://www.cryolite.net/` は，`https://cryolite.net/` に 301 で転送される（U15）．`https://cryolite.net/` は，デプロイがないので 404 を返す【実験：2026-12-11】．
    - Enforce HTTPS を有効にした後も，`http://cryolite.net/` は HTTPS に転送されず 404 を返した【実験：2026-12-11】．デプロイがないためか，設定の反映を待っているためかは分からない．デプロイを有効にした後に確かめ直す．
 5. 環境 `github-pages` のデプロイを main ブランチに限定する（**設定済み**）．この環境は，リポジトリを作ったときに GitHub が作ったものとみられ（作成日時は 2026-12-10 07:55 UTC），初めから，デプロイできるブランチを選んだものだけに限り，`main`（ブランチ）の 1 件だけを許す設定になっていた（GitHub の公開 API で確認．2026-12-11）．著者の操作は要らなかった．
-6. ruleset で版タグの更新と削除を禁止する（I4．U14）．
+6. ruleset で版タグの更新と削除を禁止する（I4．U14）（**実施済み**．2026-12-11．著者）．
    - Settings → Rules → Rulesets → New ruleset → New tag ruleset で作る．Ruleset name は `version-tags` などとし，Enforcement status は Active とする．
    - Bypass list は空のままにする．
    - Target tags は Include で `articles/*/v*` とする．fnmatch の `*` は `/` に一致しないので，`articles/<slug>/vX.Y` の形の名前だけに当たる【文書：Creating rulesets for a repository，2026-12-11 確認】．
    - Tag protections では，Restrict updates，Restrict deletions，Block force pushes を選び，Restrict creations は選ばない．Restrict deletions と Block force pushes は既定で選ばれている【文書：Available rules for rulesets，2026-12-11 確認】．
-   - 個人アカウントの公開リポジトリ（GitHub Free）で tag ruleset が使えるかは，公式文書に明記がない．このリポジトリの ruleset の一覧を GitHub の API で問い合わせると，空の一覧が返った（HTTP 200．2026-12-11）．除外の一覧が空のときの管理者の扱いと，SHA-256 形式のリポジトリでの動作も，公式文書からは分からない（P19）．
-   - 設定した後，試験用のタグ（例：`articles/ruleset-test/v0.0`）を push し，更新と削除が拒否されることを確かめる．確かめた後，著者が ruleset を一時的に止めて試験用のタグを消し，有効に戻す．タグの push と削除の試みは GitHub 上の操作なので，AI は著者の許可を得てから行う．
+   - 個人アカウントの公開リポジトリ（GitHub Free）で tag ruleset が使えるかは，公式文書に明記がなかったが，作成でき，有効になった（2026-12-11）．GitHub の API で読んだ設定は，名前 `version-tags`，対象 `refs/tags/articles/*/v*`（除外なし），状態 `active`，規則 `deletion`，`non_fast_forward`，`update` で，上の設定と一致した．除外の一覧は，認証なしの API では読めないので，著者が画面で空であることを確かめる．
+   - 試験用のタグ `articles/ruleset-test/v0.0`（注釈付き）で動作を確かめた（2026-12-11．タグの push と削除の試みは，著者の許可を得て AI が行った）【実験】．
+     1. 作成と push は成功した（作成は制限していない）．
+     2. 同じ名前のタグを別のコミットに付け直して強制的に push すると，`GH013: Repository rule violations` で拒否された（「Cannot force-push to this tag」「Cannot update this protected ref.」）．
+     3. 削除の push も拒否された（「Cannot delete this tag」）．
+     4. 2 と 3 は，リポジトリの管理者である著者の鍵で送った．除外の一覧が空なら，管理者でも版タグを動かしたり消したりできない．
+     5. 著者が ruleset を Disabled にすると，削除の push は成功した．試験用のタグを GitHub と手元から消した後，著者が ruleset を Active に戻した．
+     - SHA-256 形式のリポジトリでも，以上のとおり設計どおりに働いた（P19）．
 
 リポジトリに `CNAME` ファイルは置かない（独自の Actions ワークフローでは無視される．§3.2）．
 
@@ -1898,7 +1905,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | P16 | ~~HTML 版で日本語の書名が擬似斜体で表示されることの抑制~~ 和文の斜体を疑似斜体とする決定（§9.5）と整合するので，抑制しない |
 | P17 | ~~HTML 版の入れ子の強調の表示~~ **決定（2026-12-10）**：PDF 版に揃え，入れ子の深さに応じて正体と斜体を交互に切り替える．太字とは独立に扱う（§9.5.4） |
 | P18 | ~~MathJax での `\mathscr` の表示~~ 確かめた（2026-12-10）．MathJax の文書では，`\mathscr` は base パッケージにあり，追加の拡張なしで使える【文書：https://docs.mathjax.org/en/latest/input/tex/macros/index.html，2026-12-10 確認】．試験用のページで，HTML 版では `\mathcal` と字形が区別されることを著者がブラウザで確かめた．PDF 版では同じ字形になる（§9.5.5） |
-| P19 | SHA-256 形式のリポジトリでの GitHub Actions（`actions/checkout` など），Pages のデプロイ，ruleset によるタグの保護，その他の道具の動作（§12.6）．GitHub Actions のビルドと検査は確かめた（2026-12-10．§12.6）．Pages のデプロイと ruleset は段階 3 で確かめる |
+| P19 | SHA-256 形式のリポジトリでの GitHub Actions（`actions/checkout` など），Pages のデプロイ，ruleset によるタグの保護，その他の道具の動作（§12.6）．GitHub Actions のビルドと検査（2026-12-10）と，ruleset によるタグの保護（2026-12-11）は確かめた（§12.6，§13.4 の手順 6）．Pages のデプロイはデプロイを有効にするときに確かめる |
 
 ### 18.3 将来の検討事項
 
@@ -1930,7 +1937,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | 0.10 | 強調，定理の本文，等幅の和文の実装（PDF 版と HTML 版．**実施済み**．§9.5.2，§9.5.4） | AI（著者の指示による） |
 | 1 | PoC（**実施済み**．2026-12-10．結果は §18.2，判断が必要な事項は U27〜U37）：使い捨ての試験サイトで，未解決の事項（P1，P2，P4〜P8，P10〜P12，P14，P18）を検証する（P3 は実装済み，P9 は不要．PDF エンジンは LuaLaTeX に決定済み．T5） | AI（著者の指示による） |
 | 2 | 骨格の実装：`_quarto.yml`，種別ディレクトリ，一覧，about，policies，404，テーマ，`_language.yml`，template partial，CI（ビルドと検査のみ．デプロイは無効にしておく．SHA-256 形式での動作を確かめる．P19）（**実施済み**．2026-12-10〜11．一覧，ナビゲーション，論考の共通設定，書体，版の公開履歴，研究ノートの告知，404 ページ，CI を実装した．CI を push し，SHA-256 形式のリポジトリでのビルドと検査を確かめた（P19 の一部）．「著者について」の本文は後回しにし，空のページのまま進める（U41）） | AI（著者の指示による） |
-| 3 | 公開の準備：GitHub と DNS の設定（§13.4），デプロイの有効化（**一部実施**：§13.4 の手順 1〜5．2026-12-10〜11） | 著者 |
+| 3 | 公開の準備：GitHub と DNS の設定（§13.4），デプロイの有効化（**一部実施**：§13.4 の手順 1〜6．2026-12-10〜11．残りはデプロイの有効化） | 著者 |
 | 4 | 最初のコンテンツの公開 | 著者 |
 | 5 | 検査の自動化（F1 から F3） | AI（著者の指示による） |
 
@@ -2067,3 +2074,4 @@ GitHub
 | 2026-12-11 | `cryolite.net` の DNS の現状の確認の結果を記録し（U16），`www` の扱いを決定した（U15．apex に転送する）．あわせて §6.6，§13.4 を更新した |
 | 2026-12-11 | 版タグの名前と保護を決定した（U14．`articles/<slug>/vX.Y`，tag ruleset で更新と削除を禁止する）．あわせて §4，§11.5，§11.6，§13.4 を更新した |
 | 2026-12-11 | §13.4 の手順 2〜5 の結果を記録した（著者が実施．ドメインの検証，DNS のレコードの追加，独自ドメイン，Enforce HTTPS．手順 5 は初めから設定済みだった）．実施の順序を GitHub の文書に合わせて注記し，Route 53 のホストゾーンの構成，DNS と証明書と転送の確認結果を記録した．あわせて §3.3，§13.4，§19 を更新した |
+| 2026-12-11 | 版タグの ruleset を作成し（§13.4 の手順 6．著者），試験用のタグで，作成は通り，更新と削除は管理者でも拒否され，ruleset を止めれば削除できることを確かめた（SHA-256 形式のリポジトリでの動作を含む．P19 の一部）．あわせて §11.5，§12.6，§13.4，P19，§19 を更新した |

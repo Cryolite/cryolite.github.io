@@ -279,8 +279,8 @@ cryolite.github.io/
 ├── _quarto.yml                 # サイト共通設定（quarto-required で Quarto の版を固定）
 ├── _language.yml               # UI 文字列（実装済み．U6）
 ├── index.qmd                   # ホーム（新着一覧と RSS．一覧は実装済み）
-├── 404.qmd                     # （未実装．本文は著者が書く）
-├── about/index.qmd             # 著者について（本文は著者が書く）
+├── 404.qmd                     # （未実装．本文は著者が書く．U41）
+├── about/index.qmd             # 著者について（本文は著者が書く．U41）
 ├── versions/index.qmd          # 版の公開履歴（実装済み．フィードは置かない．U39）
 ├── policies/
 │   ├── index.qmd               # 方針の一覧（実装済み）
@@ -476,7 +476,7 @@ number-sections: true
 - `csl`（版を持たない文書の既定の CSL），`link-citations: true`（§9.4）
 - `format.html`：Bootstrap テーマと `assets/styles.scss`
 
-現在の `_quarto.yml` には，`project.type`，`project.resources`，`quarto-required`，`lang`，`date-format`（`iso`．§8.1），`csl`，`link-citations`，`license`，`copyright`，`website.site-url`，`website.repo-url`，`website.repo-actions`，`website.open-graph`，`website.twitter-card`，`website.search`（ナビゲーションバーに置く），`website.navbar`，`website.page-footer`，`format.html.theme`（Quarto の既定の Bootstrap テーマ `default` に `assets/styles.scss` を重ねる），`filters`（Quarto の処理の後に `_templates/html/theorem-cjk.lua` を実行する．§9.5.4），`crossref.sec-prefix` と `crossref.eq-prefix`（空にする．§9.3），`crossref.title-delim`（空にする．§9.5.3）を実装してある（段階 2 の途中．2026-12-10）．`website.title` と `website.description`（U38），`website.image`（U42）は未実装である．
+現在の `_quarto.yml` には，`project.type`，`project.resources`，`quarto-required`，`lang`，`date-format`（`iso`．§8.1），`csl`，`link-citations`，`license`，`copyright`，`website.site-url`，`website.repo-url`，`website.repo-actions`，`website.open-graph`，`website.twitter-card`，`website.search`（ナビゲーションバーに置く），`website.navbar`，`website.page-footer`，`format.html.theme`（Quarto の既定の Bootstrap テーマ `default` に `assets/styles.scss` を重ねる），`filters`（Quarto の処理の後に `_templates/html/theorem-cjk.lua` を実行する．§9.5.4），`crossref.sec-prefix` と `crossref.eq-prefix`（空にする．§9.3），`crossref.title-delim`（空にする．§9.5.3）を実装してある（段階 2 の途中．2026-12-10）．`website.title` と `website.description` は未実装である（U38）．`website.image` は当面は置かない（U42）．
 
 - ナビゲーションバー：左に「著作」「エッセイ」「研究ノート」「プロジェクト」「著者について」「方針」，右にサイト全体の RSS，GitHub のリポジトリ，検索を置く．
 - 各ページの末尾に，GitHub 上の原稿へのリンク（「ソースコード」．Quarto の既定の語．U6 の調査の 69 語に含まれる）が出る．
@@ -1019,14 +1019,14 @@ PDF 版は LuaLaTeX で生成する．和文組版には LuaTeX-ja を，書体�
 ### 10.3 SNS 用メタデータ
 
 - `open-graph: true` と `twitter-card: true` を有効にする．`site-url` を設定すると画像の URL が絶対 URL になる【文書】．
-- 各文書に `description` を書く（§8.2）．SNS 用の既定画像をサイト共通で 1 つ用意する．
+- 各文書に `description` を書く（§8.2）．SNS 用の既定画像とファビコンは，当面は置かない（U42．2026-12-10 決定）．
 
 ### 10.4 その他
 
-- `404.qmd` で 404 ページを作る【文書】．
-- `site-url` を設定すると，`sitemap.xml` と，`Sitemap` 行だけを含む `robots.txt` が自動で生成される【実験】．クローラーへの方針を `robots.txt` に書く場合の扱いは U8 と P8 で決める．
+- `404.qmd` で 404 ページを作る【文書】．本文は著者が書く（U41）．
+- `site-url` を設定すると，`sitemap.xml` と，`Sitemap` 行だけを含む `robots.txt` が自動で生成される【実験】．独自の `robots.txt` は置かず，この自動で生成されるものを使う．AI の学習用を含むすべてのクローラーを許す（U8．2026-12-10 決定）．本文を CC BY 4.0 で提供しているためである．
 - 各ページに GitHub 上の原稿へのリンクを付ける（`repo-actions: [source]`）．原稿と変更履歴を公開して透明性を確保するためである．
-- アクセス解析とコメント欄は，既定では設けない（U7）．
+- アクセス解析とコメント欄は設けない（U7．2026-12-10 決定）．
 
 ---
 
@@ -1795,10 +1795,10 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | U4 | 引用スタイル | **決定（2026-12-10）**：Chicago Manual of Style 18th edition（Author–Date）．§9.4 |
 | U5 | 書体 | **決定（2026-12-10）**：PDF の書体は §9.5.2．HTML は，欧文のサンセリフ体，和文のゴシック体の順とし，和文に接する「…」「—」は Lua フィルタ `ja-punct.lua` を HTML 版にも広げて和文のフォントで表示する（§9.1，§14 の 14，T29） |
 | U6 | 日本語 UI 文字列の語（「著者」「節」「演習」など．版の表示に使う独自の語「版」「この版の固定 URL」「最新版を見る」なども含む） | **決定（2026-12-10）**：§9.2 の表のとおり．独自の語は `_language.yml` の現在の値とする．式の参照は「式 (1)」とし，語と括弧を原稿に書く（§9.3）．アルゴリズムの定理型の英語の表示は，既知の制約として残る（§9.2） |
-| U7 | アクセス解析とコメント欄の有無 | 当面は設けない |
-| U8 | クローラー（AI の学習用を含む）への方針と `robots.txt` | 独自の `robots.txt` を置かず，Quarto が生成するもの（`Sitemap` の行だけ．すべてのクローラーを許す）を使う．本文を CC BY 4.0 で提供しているので，AI の学習用のクローラーも拒まない．拒む場合は，独自の `robots.txt` に `Sitemap` の行も書く（§3.3 の 42） |
+| U7 | アクセス解析とコメント欄の有無 | **決定（2026-12-10）**：設けない（§10.4） |
+| U8 | クローラー（AI の学習用を含む）への方針と `robots.txt` | **決定（2026-12-10）**：独自の `robots.txt` を置かず，Quarto が生成するもの（`Sitemap` の行だけ）を使う．AI の学習用を含むすべてのクローラーを許す（§10.4）．方針を変えて独自の `robots.txt` を置く場合は，`Sitemap` の行も書く（§3.3 の 42） |
 | U9 | DOI の付与と長期保存（Zenodo，Internet Archive，Software Heritage など）．Zenodo の「全版を代表する DOI」と「版ごとの DOI」は，本設計の恒久 URL と固定 URL に対応づけられる | 将来の検討課題 |
-| U10 | 翻訳と英語版の構成 | §6.7 の案．骨格には影響しないので，最初の翻訳を公開するときまで決めなくてよい |
+| U10 | 翻訳と英語版の構成 | **保留（2026-12-10 決定）**：最初の翻訳を公開するときまで決めない．案は §6.7 |
 | U11 | 長大な著作（複数の章を持つ書籍形式）の扱い | 単一の文書で始める．必要になれば，別リポジトリの Quarto book をプロジェクトサイト（`cryolite.net/<リポジトリ名>/`）として公開する案を検討する【未検証】 |
 | U12 | 下書きの保管場所（公開リポジトリのブランチ，非公開リポジトリ，ローカルのみ） | **決定（2026-12-10）**：公開リポジトリの作業ブランチに push する（§11.10，T14） |
 | U13 | 研究ノートの公開の粒度と，状態（着想，検討中など）の表示 | **決定（2026-12-10）**：状態は表示しない．全ノートに共通の告知を付ける（§8.4）．告知の文言は著者が決める（U41） |
@@ -1829,8 +1829,8 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | U38 | サイト名と説明（`website.title`，`website.description`） | 著者が決める．サイト名がないとフィードが作られず（§3.3 の 48），CI の警告の検査が失敗する |
 | U39 | 版の公開履歴のページの置き場所と表示（§10.1） | **決定（2026-12-10）**：`/versions/` に置き，表で「公開日」「題名」「版」を示す．ナビゲーションバーには加えず，著作一覧のページからリンクする |
 | U40 | エッセイ，研究ノート，プロジェクトの著者の与え方（§3.3 の 49） | **決定（2026-12-10）**：種別の `_metadata.yml` ではなく，著作と同じく各原稿の front matter に書く（§8.4．原稿テンプレートに加えた） |
-| U41 | ホーム，著者について，404 の本文 | 著者が書く．依頼があれば AI が文案を提案する |
-| U42 | SNS 用の既定画像（`website.image`）とファビコン | 当面は置かない |
+| U41 | ホーム，著者について，404 の本文と，研究ノートの告知の文言 | **決定（2026-12-10）**：著者が書く．依頼があれば AI が文案を提案する |
+| U42 | SNS 用の既定画像（`website.image`）とファビコン | **決定（2026-12-10）**：当面は置かない（§10.3） |
 
 ### 18.2 PoC で検証する事項
 
@@ -1885,7 +1885,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | 0.9 | PDF の書体と組版の実装（LuaLaTeX．**実施済み**．§9.5，§12.5） | AI（著者の指示による） |
 | 0.10 | 強調，定理の本文，等幅の和文の実装（PDF 版と HTML 版．**実施済み**．§9.5.2，§9.5.4） | AI（著者の指示による） |
 | 1 | PoC（**実施済み**．2026-12-10．結果は §18.2，判断が必要な事項は U27〜U37）：使い捨ての試験サイトで，未解決の事項（P1，P2，P4〜P8，P10〜P12，P14，P18）を検証する（P3 は実装済み，P9 は不要．PDF エンジンは LuaLaTeX に決定済み．T5） | AI（著者の指示による） |
-| 2 | 骨格の実装：`_quarto.yml`，種別ディレクトリ，一覧，about，policies，404，テーマ，`_language.yml`，template partial，CI（ビルドと検査のみ．デプロイは無効にしておく．SHA-256 形式での動作を確かめる．P19）（**実施中**．2026-12-10 開始．一覧，ナビゲーション，著作の共通設定，CI を実装した．判断が必要な事項は U5，U7，U8，U10，U13，U20，U38〜U42） | AI（著者の指示による） |
+| 2 | 骨格の実装：`_quarto.yml`，種別ディレクトリ，一覧，about，policies，404，テーマ，`_language.yml`，template partial，CI（ビルドと検査のみ．デプロイは無効にしておく．SHA-256 形式での動作を確かめる．P19）（**実施中**．2026-12-10 開始．一覧，ナビゲーション，著作の共通設定，書体，版の公開履歴，研究ノートの告知の仕組み，CI を実装した．残りは，サイト名と説明（U38），著者が書く本文（U41），CI の push と SHA-256 形式での動作の確認（P19）） | AI（著者の指示による） |
 | 3 | 公開の準備：GitHub と DNS の設定（§13.4），デプロイの有効化 | 著者 |
 | 4 | 最初のコンテンツの公開 | 著者 |
 | 5 | 検査の自動化（F1 から F3） | AI（著者の指示による） |
@@ -2010,3 +2010,4 @@ GitHub
 | 2026-12-10 | 版の公開履歴のページを決定（U39．`/versions/` に表で置く）．`versions/index.qmd` を追加し，著作一覧のページからリンクした．あわせて §6.2，§7，§10.1，U39 を更新した |
 | 2026-12-10 | エッセイ，研究ノート，プロジェクトの著者を各原稿に書くことを決定（U40）．原稿テンプレートに著者を加えた．あわせて §8.4，U40 を更新した |
 | 2026-12-10 | 研究ノートの告知の扱いを決定（U13．状態は表示せず，共通の告知を付ける）．`title-metadata.html` と `notes/_metadata.yml` で告知の仕組みを実装した（文言は著者が決める）．あわせて §7，§8.4，§14，U13 を更新した |
+| 2026-12-10 | アクセス解析とコメント欄（U7．設けない），クローラーへの方針（U8．すべて許す），翻訳の構成（U10．保留），本文の書き手（U41．著者が書く），SNS 用の画像とファビコン（U42．当面は置かない）を決定した．あわせて §7，§8.5，§10.3，§10.4，U7，U8，U10，U41，U42，§19 を更新した |

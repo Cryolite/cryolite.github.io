@@ -1,0 +1,55 @@
+# サイト共通の設定．
+# 現時点では，版とライセンスの表示に必要な項目だけを定める．その他の項目（サイト名，
+# ナビゲーション，テーマなど）は，サイトの骨格を実装する段階で追加する
+# （_design/architecture.md §8.5）．
+project:
+  type: website
+  resources:
+    - "works/*/v*/*.pdf"   # 公開時に固定した各版の PDF（_design/architecture.md §11.4）
+
+quarto-required: "1.11.9"
+
+lang: ja
+
+# 引用（_design/architecture.md §9.4）．
+# - 標準の引用スタイルは Chicago Manual of Style 18th edition (author-date)．
+#   日本語の文書でも英語の表記規約で引用と参考文献を整形するため，ロケールだけを改変した
+#   改変版（assets/csl/derived/，scripts/build-csl.ts で生成）を使う（§9.4.6）．
+# - この csl は，版を持たない文書（エッセイ，研究ノートなど）の既定値である．
+#   著作は，各著作のディレクトリに置いた CSL の複製を front matter で指定する．
+# - 本文中の引用から参考文献の項目へリンクする．
+csl: assets/csl/derived/1aaf551f864d-938c09c164a6/chicago-author-date-cryolite.csl
+link-citations: true
+
+# ライセンスと著作権の表示の既定値（_design/architecture.md §15）．
+# - license は配列にしないこと．Quarto は配列をメタデータの階層の間で連結するため，
+#   文書の front matter で上書きできなくなる．
+# - copyright は文字列で書くこと．holder や year を持つオブジェクト形式は，
+#   HTML 版の付録に表示されない．
+# - license.text には Markdown を使わないこと．HTML 版の付録は text を解釈せず，
+#   そのまま表示する．リンクは url で与える．
+# - URL は PDF 版でも有効になるよう，絶対 URL で書く．
+license:
+  text: "特記のない限り，本文と自作の図表等は CC BY 4.0，文中のオリジナルのサンプルコードは MIT License の下で提供する．第三者の著作物を除く．"
+  url: "https://cryolite.net/policies/license/"
+copyright: "© Cryolite"
+
+website:
+  site-url: "https://cryolite.net"
+  page-footer:
+    center: "© Cryolite．特記のない限り，本文と図表は [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)，コードは MIT License の下で提供する．第三者の著作物を除く．[ライセンス方針](/policies/license/index.qmd)"
+
+# HTML 版の書式（_design/architecture.md §8.5，§14 の 3）．
+# テーマは Quarto の既定（Bootstrap の default）のままとし，共通のスタイル assets/styles.scss を重ねる．
+format:
+  html:
+    theme:
+      - default
+      - assets/styles.scss
+
+# Lua フィルタ（_design/architecture.md §14 の 13）．
+# - theorem-cjk.lua：HTML 版の定理の本文の和文を <span class="cjk"> で囲む（§9.5.4）．
+#   Quarto が定理を処理した後に実行するため，quarto の後に置く．
+filters:
+  - quarto
+  - _templates/html/theorem-cjk.lua

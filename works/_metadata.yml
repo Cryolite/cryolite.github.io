@@ -1,0 +1,30 @@
+# 著作（works）の共通設定．
+# 現時点では，版，引用，ライセンス，PDF の組版に必要な項目だけを定める．その他の項目は，
+# サイトの骨格を実装する段階で追加する（_design/architecture.md §8.3）．
+#
+# 著作では，次の項目を共通設定に頼らず，各原稿の front matter に書く．
+# 版スナップショットの表示が，共通設定の変更によって変わらないようにするためである．
+# - license，copyright（§15.5）
+# - csl：著作のディレクトリに置いた CSL の複製（§9.4）
+
+# 他形式へのリンクを出さない．サイトのビルド（quarto render --to html）では PDF を生成しないため，
+# リンク切れになる．PDF へのリンクは，各原稿の other-links で固定した PDF を指す（§11.4）．
+format-links: false
+
+format:
+  html:
+    template-partials:
+      - /_templates/html/title-metadata.html   # 版番号，固定 URL，版スナップショットの告知
+  # PDF（LuaLaTeX．§9.5）．版を公開するときに quarto render <原稿> --to pdf で生成する．
+  # 生成には，scripts/setup-fonts.sh で取得したフォントと，環境変数 CRYOLITE_FONT_DIR が必要である．
+  pdf:
+    pdf-engine: lualatex
+    documentclass: jlreq
+    classoption: [paper=a4, fontsize=11pt]
+    indent: true                 # 段落の先頭を字下げし，段落の間を空けない（和文の慣行）
+    callout-icon: false          # コールアウトのアイコン用のフォント（Font Awesome）を使わない
+    latex-auto-install: false    # 不足した TeX パッケージを自動で導入しない（再現性）
+    # パスは，この _metadata.yml からの相対パスで書く（PDF 形式では / 始まりのパスが解決されない）．
+    include-in-header: ../_templates/latex/preamble.tex
+    template-partials:
+      - ../_templates/latex/after-body.tex   # 奥付（版，公開日，固定 URL，著作権，ライセンス）

@@ -698,8 +698,8 @@ PDF 版は LuaLaTeX で生成する．和文組版には LuaTeX-ja を，書体�
 | 和文と欧文の両方で，Regular，Bold，Italic（Oblique），Bold Italic（Bold Oblique）の 4 つのスタイルを使えるようにする | §9.5.2 の書体の設定 |
 | 欧文本文は専用に設計された Italic と Bold Italic を使い，疑似斜体を使わない | Libertinus Serif の Italic と BoldItalic を，ファイル名で明示して読み込む |
 | 和文は専用の Bold を使い，疑似太字を使わない | Noto Serif CJK JP と Noto Sans CJK JP の Bold を，ファイル名で明示して読み込む |
-| 和文の斜体は，明示的に設定した疑似斜体とする（`FakeSlant=0.2`．暫定値） | `ItalicFont` を Regular とし，`ItalicFeatures={FakeSlant=0.2}` を指定する |
-| 和文の太字斜体も，Bold を基礎とする疑似斜体を明示的に設定する | `BoldItalicFont` を Bold とし，`BoldItalicFeatures={FakeSlant=0.2}` を指定する |
+| 和文の斜体は，明示的に設定した疑似斜体とする（`FakeSlant=0.25`．約 14°．§9.5.2） | `ItalicFont` を Regular とし，`ItalicFeatures={FakeSlant=0.25}` を指定する |
+| 和文の太字斜体も，Bold を基礎とする疑似斜体を明示的に設定する | `BoldItalicFont` を Bold とし，`BoldItalicFeatures={FakeSlant=0.25}` を指定する |
 | Markdown の強調，太字，太字斜体を，HTML 版と PDF 版の双方で適切に表現する | HTML は `<em>`，`<strong>`，`<strong><em>`．PDF は `\emph`，`\textbf`，`\textbf{\emph{}}`（§9.5.4） |
 | 数式の立体，斜体，太字，太字斜体，黒板太字，筆記体などを組版できる | Libertinus Math と unicode-math（§9.5.5） |
 | フォントの暗黙的な代替や，意図しない書体の欠落を許容しない | フォントをファイル名で明示し，欠けたグリフをエラーにし，組版テストで検査する（§9.5.6） |
@@ -721,6 +721,10 @@ PDF 版は LuaLaTeX で生成する．和文組版には LuaTeX-ja を，書体�
 | 等幅の文脈の和文 | Noto Sans CJK JP | 2.004 | Regular | Bold | Regular の疑似斜体 | Bold の疑似斜体 | SIL OFL 1.1 |
 
 - **版とライセンスの確認**：版はフォントファイルの版番号で，ライセンスはフォントの name テーブル（ID 13）と同梱の文書（OFL.txt，LICENSE）で確かめた【実験】．
+- **和文の疑似斜体の傾き**（2026-12-10 決定）：`FakeSlant=0.25`（約 14.0°）とする．
+  - 当初の暫定値は 0.2（約 11.3°）だった．著者が組版テストの出力を見て，もう少し傾けることにした．
+  - 欧文の斜体の傾き（フォントの `post` 表の italicAngle）は，Libertinus Serif と TeX Gyre Heros が 12°，DejaVu Sans Mono が 11° である【実験】．和文の疑似斜体は，これらよりやや大きく傾く．
+  - 明朝，ゴシック，等幅の和文の斜体と太字斜体（6 か所）に，同じ値を指定する．
 - **見出し**：jlreq クラスの見出しは，和文に Noto Sans CJK JP の Bold を，欧文に TeX Gyre Heros の Bold を使う【実験】．
 - **等幅の和文**（U25．2026-12-10 決定）：ソースコードなど，等幅の文脈に現れる和文は Noto Sans CJK JP とする．ソースコードの桁位置をそろえるため，原則として和文 1 字の字送りを等幅の欧文（DejaVu Sans Mono）2 字分にする（T25）．
   - LuaTeX-ja の JFM `mono`（`YokoFeatures={JFM=mono}`）で，全角の約物を含むすべての和文字を同じ幅にし，字間の詰めと空きを入れない．
@@ -1849,3 +1853,4 @@ GitHub
 | 2026-12-10 | リポジトリ内の文書のライセンス（U17）と方針ページの文言（U19）の確認を記録し，GitHub でのライセンスの表示を決定（U18）．ルートに `LICENSE`（CC BY 4.0）と `LICENSE-CODE`（MIT）を `LICENSES/` の複製として置いた．あわせて §3.3，§7，§15.1，§15.3，T16，U17〜U19，P13 を更新した |
 | 2026-12-10 | GitHub でのライセンスの表示を確かめた結果を記録した（P13）．あわせて §3.3，§15.3，T16 を更新した |
 | 2026-12-10 | §19 の段階 1 の記述を直した（PDF エンジンは決定済みであり，P3 と P9 は検証の対象でないため） |
+| 2026-12-10 | 和文の疑似斜体の傾きを決定（`FakeSlant=0.25`．約 14°．暫定値 0.2 から変更）．§9.5.1 と §9.5.2 を更新した |

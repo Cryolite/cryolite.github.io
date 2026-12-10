@@ -6,7 +6,7 @@
 % - 書体は，scripts/setup-fonts.sh が取得したフォントファイルだけを，ファイル名で明示して使う．
 %   名前による検索は行わない（暗黙的な代替や，別の版の混入を防ぐ）．
 % - 欠けたグリフはエラーにする．
-% - 和文の斜体と太字斜体は，明示的に設定した疑似斜体（FakeSlant=0.2）とする．
+% - 和文の斜体と太字斜体は，明示的に設定した疑似斜体（FakeSlant=0.25．約 14°）とする．
 
 % ===== フォントのディレクトリ =====
 % 環境変数 CRYOLITE_FONT_DIR が指すディレクトリからフォントを読み込む．
@@ -81,19 +81,19 @@ end
 % 本文（明朝）：Noto Serif CJK JP．見出し・ゴシック：Noto Sans CJK JP．
 % 等幅の文脈の和文：Noto Sans CJK JP（字送りは下の \setmonojfont の説明を参照）．
 % 専用の Bold を使い，疑似太字は使わない．斜体と太字斜体は，それぞれ Regular と Bold を基礎とする
-% 疑似斜体（FakeSlant=0.2．暫定値）を明示的に設定する．
+% 疑似斜体（FakeSlant=0.25．約 14°．_design/architecture.md §9.5.2）を明示的に設定する．
 % match：\rmfamily，\sffamily，\ttfamily の切り替えに和文の書体も連動させる．
 \usepackage[match]{luatexja-fontspec}
 \setmainjfont{NotoSerifCJKjp}[
   Path=\CryoliteFontDir, Extension=.otf,
   UprightFont=*-Regular, BoldFont=*-Bold,
-  ItalicFont=*-Regular, ItalicFeatures={FakeSlant=0.2},
-  BoldItalicFont=*-Bold, BoldItalicFeatures={FakeSlant=0.2}]
+  ItalicFont=*-Regular, ItalicFeatures={FakeSlant=0.25},
+  BoldItalicFont=*-Bold, BoldItalicFeatures={FakeSlant=0.25}]
 \setsansjfont{NotoSansCJKjp}[
   Path=\CryoliteFontDir, Extension=.otf,
   UprightFont=*-Regular, BoldFont=*-Bold,
-  ItalicFont=*-Regular, ItalicFeatures={FakeSlant=0.2},
-  BoldItalicFont=*-Bold, BoldItalicFeatures={FakeSlant=0.2}]
+  ItalicFont=*-Regular, ItalicFeatures={FakeSlant=0.25},
+  BoldItalicFont=*-Bold, BoldItalicFeatures={FakeSlant=0.25}]
 % 等幅の文脈の和文（U25．2026-12-10 決定）：Noto Sans CJK JP．ソースコードの桁位置をそろえるため，
 % 和文 1 字の字送りを欧文の等幅 2 字分にする．
 % - JFM=mono：全字を 1 字幅とし，字間の詰めや空きを入れない（LuaTeX-ja の jfm-mono）．
@@ -105,8 +105,8 @@ end
   Path=\CryoliteFontDir, Extension=.otf,
   YokoFeatures={JFM=mono}, Scale=\CryoliteMonoJScale,
   UprightFont=*-Regular, BoldFont=*-Bold,
-  ItalicFont=*-Regular, ItalicFeatures={FakeSlant=0.2},
-  BoldItalicFont=*-Bold, BoldItalicFeatures={FakeSlant=0.2}]
+  ItalicFont=*-Regular, ItalicFeatures={FakeSlant=0.25},
+  BoldItalicFont=*-Bold, BoldItalicFeatures={FakeSlant=0.25}]
 \AddToHook{ttfamily}{\ltjsetparameter{autospacing=false, autoxspacing=false}}
 
 % ===== 強調と定理の本文 =====

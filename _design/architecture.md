@@ -148,6 +148,7 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 50. **一覧の対象の文書がないと，Quarto は警告を出す（`WARN: The listing in '…' using the following contents: … doesn't match any files or folders.`）．** サイトのビルドは成功する．また Quarto は，サイトをレンダリングすると `.gitignore` に `**/*.quarto_ipynb` を加える【実験】．→ §13.3．
 51. **HTML 版の定理の本文の欧文は，欧文の字形を斜体を持つフォントから取る場合だけ斜体になる．** 定理の本文には `font-synthesis-style: none` を指定している（和文の疑似斜体を防ぐため．§9.5.4）．Windows 11 の Chrome（2026-12-10）では，Quarto の既定の書体の指定（Bootstrap の `system-ui` 始まり）と，和文フォントを先頭に置いた指定のどちらでも，定理の本文の欧文が正体になった．欧文フォント（Segoe UI，Times New Roman）を先頭に置くと斜体になった．その場合，和文に接する「……」は欧文の字形（ベースラインの点）になる【実験】．→ U5．
 52. **サイト名の ASCII のアポストロフィは，HTML では組版用の引用符になり，フィードではそのまま残る．** `website.title: "Cryolite's Miscellany"` は，HTML の `<title>`，ナビゲーションバー，`og:title` と `og:site_name` では Pandoc の smart 拡張で `Cryolite’s`（U+2019）になり，フィードの `<title>` では `Cryolite's` のままだった．`\'` でエスケープすると HTML は `'` になるが，フィードの題名に `\` が残る．設定に `’` を直接書くと，どちらも `’` になる【実験】．→ U38（設定に `’` を書くことにした）．
+53. **GitHub Pages は，公開元の設定の前から「ブランチからのデプロイ」で動いていた．** push のたびに組込みのワークフロー「pages build and deployment」が Jekyll でリポジトリの中身を組み，https://cryolite.github.io/ で公開していた．README がトップページになり，`CLAUDE.md` や `.qmd` の原稿はそのまま公開され，`_` で始まるディレクトリは出なかった．公開元を GitHub Actions に切り替えた直後も，この Jekyll 版の公開は続いていた．公式文書は，公開元を切り替えたときに既存のデプロイがどうなるかを述べていない【実験：2026-12-10．GitHub の公開 API と，サイトへの HTTP の要求で確認】．→ §13.4．
 
 ---
 
@@ -1313,7 +1314,10 @@ CI での手順の概略（PDF の検査ジョブを追加するとき．F2）�
   - `scripts/check-versions.ts` は，`git rev-parse` と `git diff` で比較の基準を扱い，ハッシュの長さを仮定しない．
   - SHA-256 形式のリポジトリで，比較の基準（`--base`）に省略した ID や `HEAD~10` を指定して動作した．
   - 試験のために CSL のファイルを変更すると，V10 として検出した．
-- **未確認**：GitHub Actions（`actions/checkout` など），Pages のデプロイ，ruleset によるタグの保護，その他の道具が SHA-256 形式のリポジトリで動作するか．CI とデプロイを実装するときに確かめる（P19）．
+- **GitHub Actions**（P19 の一部．2026-12-10 確認）：最初の CI の実行（main への push．https://github.com/Cryolite/cryolite.github.io/actions/runs/48563275583 ）が `ubuntu-26.04` のランナーで成功した．リポジトリの取得（`actions/checkout` v7.0.1），Quarto の導入，版の検査，HTML のビルド，警告の検査，Pages 用の成果物の作成（`actions/upload-pages-artifact` v5.0.0）のすべての手順が成功した【実験】．
+  - 版の検査は，push 前のコミット（SHA-256 形式の 64 桁の ID）を比較の基準として合格した．取得したリポジトリが SHA-256 形式で，履歴をすべて含んでいたことを示す．
+  - ワークフローが出力する Git の版とリポジトリの形式のログは，GitHub の API では認証なしに読めなかった（HTTP 403）．ブラウザでは，実行のページの「Show Git and repository object format」の手順で読める．
+- **未確認**：Pages のデプロイ（`actions/deploy-pages`），ruleset によるタグの保護，その他の道具が SHA-256 形式のリポジトリで動作するか．段階 3 でデプロイを有効にするときに確かめる（P19）．
   - `actions/checkout` v7.0.1 のソースは，GitHub の API でリポジトリの形式を調べ，SHA-256 形式なら `git init --object-format=sha256` で作業用のリポジトリを作る【ソースの確認：`src/git-source-provider.ts`，`src/git-command-manager.ts`．2026-12-10】．実際の動作は，CI を push した後に確かめる．ワークフローは，Git の版とリポジトリの形式（`git rev-parse --show-object-format`）をログに出す．
 
 ---
@@ -1363,7 +1367,9 @@ GitHub Pages の公開元を「GitHub Actions」にする．`actions/upload-page
 
 ### 13.4 GitHub と DNS の設定（著者が実施する．AI は行わない）
 
-1. リポジトリの Settings → Pages → Source を「GitHub Actions」にする．
+1. リポジトリの Settings → Pages → Build and deployment → Source を「GitHub Actions」にする（**実施済み**．2026-12-10．著者）．GitHub が勧めるワークフローの雛形は使わない（`.github/workflows/publish.yml` がある）．
+   - 切り替えの前は「ブランチからのデプロイ」で，Jekyll 版が https://cryolite.github.io/ で公開されていた．切り替えた直後も公開は続いていた（§3.3 の 53）．デプロイのジョブは段階 3 まで無効なので，新しいデプロイは起きない．
+   - Jekyll 版を取り下げるには，リポジトリのトップページの「GitHub Pages」の「Your site is live at」の横の「…」から「Unpublish site」を選ぶ．今のデプロイが取り除かれる．リポジトリの設定と中身には影響せず，後でワークフローが成功すれば新しいデプロイが作られる【文書：Unpublishing a GitHub Pages site】．取り下げるかどうかは著者が決める（2026-12-10 時点では取り下げていない）．
 2. プロフィールの設定で `cryolite.net` を検証する（TXT レコード `_github-pages-challenge-<ユーザー名>.cryolite.net`）．
 3. DNS を設定する．
    - apex の A レコードと AAAA レコードを §3.2 の値で設定する．
@@ -1371,7 +1377,7 @@ GitHub Pages の公開元を「GitHub Actions」にする．`actions/upload-page
    - ワイルドカードのレコードは使わない．
    - メールなど既存のレコードとの競合を確認する（U16）．
 4. Settings → Pages → Custom domain に `cryolite.net` を設定し，証明書が発行されたら「Enforce HTTPS」を有効にする．
-5. 環境 `github-pages` のデプロイを main ブランチに限定する．
+5. 環境 `github-pages` のデプロイを main ブランチに限定する．この環境は，2026-12-10 の時点で既にある（GitHub の公開 API で確認）．
 6. ruleset で版タグ（`*/v*`）の更新と削除を禁止する（I4）．
 
 リポジトリに `CNAME` ファイルは置かない（独自の Actions ワークフローでは無視される．§3.2）．
@@ -1855,7 +1861,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | P16 | ~~HTML 版で日本語の書名が擬似斜体で表示されることの抑制~~ 和文の斜体を疑似斜体とする決定（§9.5）と整合するので，抑制しない |
 | P17 | ~~HTML 版の入れ子の強調の表示~~ **決定（2026-12-10）**：PDF 版に揃え，入れ子の深さに応じて正体と斜体を交互に切り替える．太字とは独立に扱う（§9.5.4） |
 | P18 | MathJax での `\mathscr` の表示．MathJax の文書では，`\mathscr` は base パッケージにあり，追加の拡張なしで使える【文書：https://docs.mathjax.org/en/latest/input/tex/macros/index.html，2026-12-10 確認】．`\mathcal` と字形が区別されるかは，著者がブラウザで確かめる（試験用のページを作った） |
-| P19 | SHA-256 形式のリポジトリでの GitHub Actions（`actions/checkout` など），Pages のデプロイ，ruleset によるタグの保護，その他の道具の動作（§12.6） |
+| P19 | SHA-256 形式のリポジトリでの GitHub Actions（`actions/checkout` など），Pages のデプロイ，ruleset によるタグの保護，その他の道具の動作（§12.6）．GitHub Actions のビルドと検査は確かめた（2026-12-10．§12.6）．Pages のデプロイと ruleset は段階 3 で確かめる |
 
 ### 18.3 将来の検討事項
 
@@ -1886,8 +1892,8 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | 0.9 | PDF の書体と組版の実装（LuaLaTeX．**実施済み**．§9.5，§12.5） | AI（著者の指示による） |
 | 0.10 | 強調，定理の本文，等幅の和文の実装（PDF 版と HTML 版．**実施済み**．§9.5.2，§9.5.4） | AI（著者の指示による） |
 | 1 | PoC（**実施済み**．2026-12-10．結果は §18.2，判断が必要な事項は U27〜U37）：使い捨ての試験サイトで，未解決の事項（P1，P2，P4〜P8，P10〜P12，P14，P18）を検証する（P3 は実装済み，P9 は不要．PDF エンジンは LuaLaTeX に決定済み．T5） | AI（著者の指示による） |
-| 2 | 骨格の実装：`_quarto.yml`，種別ディレクトリ，一覧，about，policies，404，テーマ，`_language.yml`，template partial，CI（ビルドと検査のみ．デプロイは無効にしておく．SHA-256 形式での動作を確かめる．P19）（**実施中**．2026-12-10 開始．一覧，ナビゲーション，著作の共通設定，書体，版の公開履歴，研究ノートの告知の仕組み，CI を実装した．残りは，著者が書く本文（U41），CI の push と SHA-256 形式での動作の確認（P19）） | AI（著者の指示による） |
-| 3 | 公開の準備：GitHub と DNS の設定（§13.4），デプロイの有効化 | 著者 |
+| 2 | 骨格の実装：`_quarto.yml`，種別ディレクトリ，一覧，about，policies，404，テーマ，`_language.yml`，template partial，CI（ビルドと検査のみ．デプロイは無効にしておく．SHA-256 形式での動作を確かめる．P19）（**実施中**．2026-12-10 開始．一覧，ナビゲーション，著作の共通設定，書体，版の公開履歴，研究ノートの告知の仕組み，CI を実装した．CI を push し，SHA-256 形式のリポジトリでのビルドと検査を確かめた（P19 の一部）．残りは，著者が書く本文（U41）） | AI（著者の指示による） |
+| 3 | 公開の準備：GitHub と DNS の設定（§13.4），デプロイの有効化（**一部実施**：§13.4 の手順 1．2026-12-10） | 著者 |
 | 4 | 最初のコンテンツの公開 | 著者 |
 | 5 | 検査の自動化（F1 から F3） | AI（著者の指示による） |
 
@@ -2013,3 +2019,4 @@ GitHub
 | 2026-12-10 | 研究ノートの告知の扱いを決定（U13．状態は表示せず，共通の告知を付ける）．`title-metadata.html` と `notes/_metadata.yml` で告知の仕組みを実装した（文言は著者が決める）．あわせて §7，§8.4，§14，U13 を更新した |
 | 2026-12-10 | アクセス解析とコメント欄（U7．設けない），クローラーへの方針（U8．すべて許す），翻訳の構成（U10．保留），本文の書き手（U41．著者が書く），SNS 用の画像とファビコン（U42．当面は置かない）を決定した．あわせて §7，§8.5，§10.3，§10.4，U7，U8，U10，U41，U42，§19 を更新した |
 | 2026-12-10 | サイト名と説明を決定（U38．「Cryolite’s Miscellany」）．`_quarto.yml` に反映した．サイト名のアポストロフィを U+2019 で書くことにし，その理由を §3.3 の 52 に記録した．あわせて §8.5，U38，§19 を更新した |
+| 2026-12-10 | GitHub Pages の公開元を GitHub Actions に切り替えたこと（§13.4 の手順 1．著者が実施）と，切り替えの前後の Pages の状態を記録した．最初の CI の実行の結果（SHA-256 形式のリポジトリでのビルドと検査．P19 の一部）を記録した．あわせて §3.3，§12.6，§13.4，P19，§19 を更新した |

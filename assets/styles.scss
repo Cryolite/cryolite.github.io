@@ -1,0 +1,78 @@
+// HTML 版の共通スタイル（_design/architecture.md §14 の 3）．
+// _quarto.yml の format.html.theme で，Quarto の既定の Bootstrap テーマに重ねる．
+// 現時点では，PDF 版に合わせた強調と定理の本文の字形だけを定める．
+// その他の調整は，サイトの骨格を実装する段階で追加する（§8.5）．
+
+/*-- scss:defaults --*/
+
+/*-- scss:rules --*/
+
+// ===== 強調（P17．2026-12-10 決定．§9.5.4）=====
+// PDF 版（_templates/latex/preamble.tex）と同じく，強調（<em>）は周囲の字形を反転させる．
+// - 入れ子の深さに応じて，斜体と正体を交互に切り替える．
+// - 太字（<strong>）は字の太さだけを変え，この切り替えには関わらない．
+// CSS では周囲の字形を参照できないため，入れ子の深さごとに指定する．
+$cryolite-em-max-depth: 6; // 指定する入れ子の深さの上限
+
+// 入れ子の深さ $n の強調を選ぶセレクタ（"em em … em"）．
+// Sass の @for は，始点が終点より大きいと逆向きに数えるので，終点を含まない to を使う（$n = 1 で 0 回）．
+@function cryolite-em($n) {
+  $s: "em";
+  @for $i from 1 to $n {
+    $s: "#{$s} em";
+  }
+  @return $s;
+}
+
+@for $n from 1 through $cryolite-em-max-depth {
+  #{cryolite-em($n)} {
+    @if $n % 2 == 1 {
+      font-style: italic;
+    } @else {
+      font-style: normal;
+    }
+  }
+}
+
+// ===== 定理の本文（U24．2026-12-10 決定．§9.5.4）=====
+// plain 様式の定理（定理，補題，系，命題，予想，アルゴリズム）の本文は，欧文を斜体，和文を正体とする．
+// Quarto は定理を <div id="thm-…" class="theorem"> などとして出力する．種類は相互参照の接頭辞で区別する．
+// 本文の和文は，Lua フィルタ（_templates/html/theorem-cjk.lua）が <span class="cjk"> で囲む．
+$cryolite-plain-theorems: '[id^="thm-"], [id^="lem-"], [id^="cor-"], [id^="prp-"], [id^="cnj-"], [id^="alg-"]';
+
+div.theorem:is(#{$cryolite-plain-theorems}) {
+  font-style: italic;
+  // フィルタが囲まない和文（行内のコードの中など）も正体にするため，ブラウザによる疑似斜体の合成を止める．
+  // 和文の書体は斜体の字形を持たないので正体のまま表示され，欧文は書体の Italic で表示される．
+  font-synthesis-style: none;
+
+  .theorem-title {
+    font-style: normal;
+  }
+
+  // 強調は周囲の反転：深さが奇数なら正体，偶数なら斜体とする（欧文）．
+  @for $n from 1 through $cryolite-em-max-depth {
+    #{cryolite-em($n)} {
+      @if $n % 2 == 1 {
+        font-style: normal;
+      } @else {
+        font-style: italic;
+      }
+    }
+  }
+
+  // 和文：本文は正体．強調は周囲の反転：深さが奇数なら疑似斜体，偶数なら正体とする．
+  .cjk {
+    font-style: normal;
+  }
+  @for $n from 1 through $cryolite-em-max-depth {
+    #{cryolite-em($n)} .cjk {
+      @if $n % 2 == 1 {
+        font-style: italic;
+        font-synthesis-style: auto; // 疑似斜体の合成を許す（本文の指定を打ち消す）
+      } @else {
+        font-style: normal;
+      }
+    }
+  }
+}

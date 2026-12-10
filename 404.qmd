@@ -9,8 +9,8 @@ appendix-style: none
 
 版番号を持つ文献には，最新版を指す恒久的な URL と，各版を指す固定 URL を設けています（[版管理規約](/policies/versioning/index.qmd)）．次のページからも探せます．
 
-- [著作](/works/index.qmd)：各著作の最新版
-- [版の公開履歴](/versions/index.qmd)：各著作の過去の版
+- [論考](/articles/index.qmd)：各論考の最新版
+- [版の公開履歴](/versions/index.qmd)：各論考の過去の版
 - [エッセイ](/essays/index.qmd)，[研究ノート](/notes/index.qmd)，[プロジェクト](/projects/index.qmd)
 
 画面上部の検索も使えます．

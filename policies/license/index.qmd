@@ -25,7 +25,7 @@ description: "cryolite.net で公開するコンテンツのライセンスと�
 
 利用する際は，ライセンスの条件に従ってクレジットを表示すること．Creative Commons は，題名，著者，出典，ライセンスを示すことを推奨している．たとえば次のように表示する．
 
-> 『題名』Cryolite，https://cryolite.net/works/…，CC BY 4.0
+> 『題名』Cryolite，https://cryolite.net/articles/…，CC BY 4.0
 
 版番号を持つ文献の特定の版を利用する場合は，その版の固定 URL を出典として示すことを勧める．
 

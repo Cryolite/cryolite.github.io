@@ -335,7 +335,7 @@ cryolite.github.io/
 ### 8.1 共通規則
 
 - 日付は `YYYY-MM-DD` の形で直接書く．`today`，`now`，`last-modified` は使わない．これらはビルドした時刻やファイルの更新日時に依存し，CI ではリポジトリを取得した時刻になってしまう（§3.1）．
-- 著者の表記は「Cryolite」とする（U1）．一語の筆名なので `name.literal` で書く．共著者など姓名を持つ人物は `family` と `given` に分けて書く（T10）．
+- 著者の表記は「Cryolite」とする（U1）．一語の筆名なので `name.literal` で書く．所属と ORCID は記載しない（U1．2026-12-10 決定）．共著者など姓名を持つ人物は `family` と `given` に分けて書く（T10）．
 - 種別ごとの共通設定は，そのディレクトリの `_metadata.yml` に置く．原稿の front matter には文書固有の情報だけを書く．
 
 ### 8.2 著作の front matter
@@ -346,8 +346,7 @@ title: "<題名>"
 subtitle: "<副題>"                  # 任意
 author:
   - name:
-      literal: Cryolite            # 筆名（§8.1）
-    orcid: "<ORCID>"               # 任意（U1．記載するかは未定）
+      literal: Cryolite            # 筆名（§8.1）．所属と ORCID は書かない（U1）
 date: 2027-01-15                   # 初版（最初に公開した版）の公開日．以後変更しない
 date-modified: 2027-03-01          # この版の公開日
 abstract: |
@@ -379,7 +378,7 @@ format:
 | キー | 必須 | 意味と規則 |
 | --- | --- | --- |
 | `title`，`subtitle` | `title` は必須 | 題名，副題 |
-| `author` | 必須 | `name.literal: Cryolite`．共著者は `name.family` と `name.given`．`orcid` は任意．著作では共通設定に頼らず，原稿の front matter に書く（版スナップショットの自己完結性のため） |
+| `author` | 必須 | `name.literal: Cryolite`．共著者は `name.family` と `name.given`．Cryolite には所属（`affiliations`）と ORCID（`orcid`）を書かない（U1）．著作では共通設定に頼らず，原稿の front matter に書く（版スナップショットの自己完結性のため） |
 | `date` | 必須 | 初版の公開日．以後変更しない |
 | `date-modified` | 必須 | この版の公開日 |
 | `abstract` | 必須 | 要旨 |
@@ -1677,7 +1676,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 
 | # | 事項 | 本書の提案 |
 | --- | --- | --- |
-| U1 | 著者の表記，所属，ORCID | **表記は決定（2026-12-10）**：「Cryolite」とする（§8.1）．所属と ORCID を記載するかは未定 |
+| U1 | 著者の表記，所属，ORCID | **決定（2026-12-10）**：表記は「Cryolite」とする．所属と ORCID は記載しない（§8.1） |
 | U2 | ライセンス | **決定（2026-12-10）**：§15.1 |
 | U3 | 版番号の体系 | **決定（2026-12-10）**：§11.2，§11.3 |
 | U4 | 引用スタイル | **決定（2026-12-10）**：Chicago Manual of Style 18th edition（Author–Date）．§9.4 |
@@ -1854,3 +1853,4 @@ GitHub
 | 2026-12-10 | GitHub でのライセンスの表示を確かめた結果を記録した（P13）．あわせて §3.3，§15.3，T16 を更新した |
 | 2026-12-10 | §19 の段階 1 の記述を直した（PDF エンジンは決定済みであり，P3 と P9 は検証の対象でないため） |
 | 2026-12-10 | 和文の疑似斜体の傾きを決定（`FakeSlant=0.25`．約 14°．暫定値 0.2 から変更）．§9.5.1 と §9.5.2 を更新した |
+| 2026-12-10 | 著者の所属と ORCID を記載しないことを決定（U1）．§8.1，§8.2 を更新した |

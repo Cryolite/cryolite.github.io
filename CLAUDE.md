@@ -116,7 +116,7 @@ PDF の書体と組版は，設計書 §9.5 に定めてある．LuaLaTeX，LuaT
 - **検査する．** `preamble.tex`，`after-body.tex`，`articles/_metadata.yml` の PDF 設定，TeX Live，Quarto のいずれかを変えたら，`scripts/test-typesetting.sh` を実行する．LaTeX のログ，`pdffonts` の結果，等幅の桁位置と HTML 版の定理の本文の検査の結果，生成した PDF の場所を報告する．`assets/styles.scss`，`_templates/html/theorem-cjk.lua`，`_templates/latex/ja-punct.lua` を変えたときも実行する．強調と定理の本文の字形は自動では検査されないので，生成した PDF で確かめる．視覚的な品質の最終確認は著者が行う．
 - **フォントを置かない．** フォントファイルをリポジトリに置かない．フォントの版を変えるときは，`scripts/setup-fonts.sh` の一覧を著者の指示に従って更新する．フォントのライセンスは元のライセンスに従う．
 - **導入しない．** フォントの取得（`scripts/setup-fonts.sh` の実行）と TeX Live のパッケージの導入は，環境の変更に当たる（§2.8）．試験のために実行するときは，`CRYOLITE_FONT_DIR` をスクラッチ領域などに向け，ユーザーの環境を変えない．
-- **数式は MathJax と共通の記法で書く．** 原稿の数式には，MathJax でも使える命令（`\mathbf`，`\boldsymbol`，`\mathbb`，`\mathcal`，`\mathfrak` など）を使う．`\symbf` などの unicode-math 固有の命令は使わない．
+- **数式は MathJax と共通の記法で書く．** 原稿の数式には，MathJax でも使える命令（`\mathbf`，`\boldsymbol`，`\mathbb`，`\mathcal`，`\mathfrak` など）を使う．`\symbf` などの unicode-math 固有の命令は使わない．Unicode の上付き・下付きの文字（₁ など）も使わず，TeX の記法（`$U_1$` など）で書く．PDF 版ではこれらの文字が和文として扱われ，和文のフォントに字形がないので，生成が止まる（設計書 §9.5.2）．
 
 ### 2.7 ライセンスを勝手に定めない
 

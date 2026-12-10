@@ -32,7 +32,7 @@ Cryolite による学術的・知的出版のためのリポジトリです．ht
   - `0.x` は公開草稿，`1.0` は正式な初版です（内容の完成，正しさ，査読済みであることは意味しません）．
   - 中心的なテーゼ，原理・定義，主要な論証，結論などを実質的に変えたときは MAJOR を，知的内容の同一性を保ったままの訂正や補足のときは MINOR を繰り上げます．
 - 最新版は `https://cryolite.net/works/<slug>/` で，特定の版は `https://cryolite.net/works/<slug>/v<版>/` で参照できます．
-- 公開した版は変更しません．誤字の訂正も含めて，新しい版として公開します．
+- 公開した版は変更しません．誤字の訂正も含めて，新しい版として公開します．全著作の版の一覧は `https://cryolite.net/versions/` に掲載します．
 - 特定の箇所（頁，定理番号など）を引用する場合は，版番号と版の固定 URL を示してください．各著作のページには，引用方法と BibTeX を掲載します．
 - 詳しくはサイトの[版管理規約](https://cryolite.net/policies/versioning/)（原稿は [policies/versioning/index.qmd](policies/versioning/index.qmd)）を参照してください．
 
@@ -81,6 +81,7 @@ works/             著作（版ごとの固定スナップショットを含む�
 essays/            エッセイ
 notes/             研究ノート
 projects/          プロジェクト
+versions/          版の公開履歴（全著作の版の一覧）
 about/             著者について
 policies/          版，引用，ライセンスなどの方針
 assets/            スタイル，引用スタイル（CSL の上流のファイルと改変版），画像

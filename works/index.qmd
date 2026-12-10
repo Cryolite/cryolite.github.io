@@ -13,3 +13,5 @@ listing:
   sort: "date desc"
   feed: true
 ---
+
+[版の公開履歴](/versions/index.qmd)

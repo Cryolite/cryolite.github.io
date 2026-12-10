@@ -1,0 +1,20 @@
+---
+# 版の公開履歴（_design/architecture.md §10.1．U35，U39）．
+# 全著作の版スナップショット（works/<slug>/v<版>/index.qmd）を，この版の公開日の新しい順に表で示す．
+# - 同じ著作の版は同じ題名なので，版番号（citation.version）を欄として示す．
+# - フィードは置かない（U35）．フィードの項目の日付が初版の公開日になるためである（§3.3 の 41）．
+#   フィードはページ内のすべての一覧から作られるので，フィードを持つページ（著作一覧，ホーム）には置かない（§3.3 の 48）．
+# - works/ の下には置かない（著作のスラッグの名前空間と重なるため）．
+title: "版の公開履歴"
+# 一覧のページには，付録の「ライセンス」欄と「著作権」欄を出さない（U20）．全ページのフッターにライセンスの表示がある．
+appendix-style: none
+listing:
+  contents: "../works/*/v*/index.qmd"
+  sort: "date-modified desc"
+  type: table
+  fields: [date-modified, title, citation.version]
+  field-display-names:
+    date-modified: "公開日"
+    citation.version: "版"
+  sort-ui: false
+---

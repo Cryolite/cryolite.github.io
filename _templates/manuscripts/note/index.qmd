@@ -5,6 +5,9 @@
 # 版番号は持たない．引用スタイル，ライセンス，著作権は，サイトの既定値に従う．
 # 研究ノートは未完成の着想や検討の記録であり，予告なく改訂される．
 title: "<題名>"
+author:
+  - name:
+      literal: Cryolite   # 著者は原稿に書く（U40．_design/architecture.md §8.4）
 date: "<公開日 YYYY-MM-DD>"
 date-modified: "<更新日 YYYY-MM-DD．初回の公開では行ごと削除する>"
 description: "<SNS と一覧に表示する短い説明>"

@@ -1,0 +1,19 @@
+---
+# エッセイ（essays）の原稿テンプレート（_design/architecture.md §8.4）．
+# 使い方は _templates/manuscripts/README.md を参照．「<」と「>」で囲んだ部分はすべて置き換えること．
+# 日付は YYYY-MM-DD の形で直接書く（today，now，last-modified は使わない）．
+# 版番号は持たない．引用スタイル，ライセンス，著作権は，サイトの既定値に従う．
+title: "<題名>"
+date: "<公開日 YYYY-MM-DD>"
+date-modified: "<更新日 YYYY-MM-DD．初回の公開では行ごと削除する>"
+description: "<SNS と一覧に表示する短い説明>"
+categories: ["<主題>"]
+# 文献を引用する場合だけ，次の行を有効にして references.bib を置く．
+# bibliography: references.bib
+---
+
+<!--
+引用の書き方は _templates/manuscripts/work/index.qmd の注記を参照すること．
+-->
+
+（ここに本文を書く．）

@@ -1,0 +1,47 @@
+% 著作の参考文献データ（BibTeX 形式）．
+% 規約は _design/architecture.md §9.4 を参照すること．書誌データを推測で作らない．
+%
+% 主な規則
+% - ファイルの拡張子は .bib とする．Pandoc は .bib を BibLaTeX の方言として読むので，
+%   下の雛形のフィールド名（journaltitle，date，langid，translator，origdate など）を使える．
+% - 著者名と表題は，原則として原語の表記のまま書く．
+% - 言語を langid で示す．英語の文献は english，日本語の文献は japanese とする．
+% - 英語の表題は title case で書く．固有名詞や略語など大文字を保つ語は {…} で囲む．
+% - 人名は {姓, 名} と書く（日本語の人名も同じ）．団体名は {{団体名}} と二重の波括弧で囲む．
+% - 版（edition）は数字で書く（例：edition = {2}）．日本語の著作でも「2nd ed.」と表示される．
+%   「第2」のように書くと「第2 ed.」と表示される．
+%
+% 種類ごとの雛形（行頭の % を外し，<…> をすべて置き換えて使う．不要なフィールドは削除する）
+%
+% 学術論文
+% @article{<キー>, author = {<姓>, <名> and <姓>, <名>}, title = {<表題>}, journaltitle = {<誌名>}, volume = {<巻>}, number = {<号>}, pages = {<始>--<終>}, date = {<年>}, doi = {<DOI>}, langid = {english}}
+%
+% 書籍
+% @book{<キー>, author = {<姓>, <名>}, title = {<書名>}, edition = {<版>}, publisher = {<出版社>}, date = {<年>}, langid = {japanese}}
+%
+% 翻訳書（原著者の名前は原語の表記，表題は翻訳書の表題）
+% @book{<キー>, author = {<姓>, <名>}, title = {<翻訳書の書名>}, translator = {<姓>, <名>}, publisher = {<出版社>}, date = {<翻訳書の刊行年>}, origdate = {<原著の刊行年>}, langid = {japanese}}
+%
+% 書籍の章
+% @incollection{<キー>, author = {<姓>, <名>}, title = {<章の表題>}, booktitle = {<書名>}, editor = {<姓>, <名>}, publisher = {<出版社>}, pages = {<始>--<終>}, date = {<年>}, langid = {english}}
+%
+% 会議録の論文
+% @inproceedings{<キー>, author = {<姓>, <名>}, title = {<表題>}, booktitle = {<会議録の名称>}, pages = {<始>--<終>}, date = {<年>}, langid = {english}}
+%
+% プレプリント（@standard や @misc は使わない）
+% @online{<キー>, author = {<姓>, <名>}, title = {<表題>}, date = {<年>}, type = {Preprint}, organization = {<arXiv などの公開先>}, doi = {<DOI>}, langid = {english}}
+%
+% 技術報告
+% @report{<キー>, author = {<姓>, <名>}, title = {<表題>}, type = {Technical Report}, number = {<番号>}, institution = {<機関>}, date = {<年>}, langid = {english}}
+%
+% 技術規格（@standard は法令として整形されるため使わない）
+% @report{<キー>, author = {{<規格団体>}}, title = {<規格の名称>}, type = {Standard}, number = {<規格番号>}, institution = {<発行団体>}, date = {<年>}, langid = {english}}
+%
+% ソフトウェア
+% @software{<キー>, author = {{<開発者または団体>}}, title = {<名称>}, version = {<版>}, date = {<年>}, url = {<URL>}, langid = {english}}
+%
+% データセット
+% @dataset{<キー>, author = {{<作成者または団体>}}, title = {<名称>}, version = {<版>}, publisher = {<公開先>}, date = {<年>}, doi = {<DOI>}, langid = {english}}
+%
+% Web 上の資料
+% @online{<キー>, author = {{<著者または団体>}}, title = {<表題>}, date = {<公開日 YYYY-MM-DD>}, url = {<URL>}, urldate = {<参照日 YYYY-MM-DD>}, langid = {japanese}}

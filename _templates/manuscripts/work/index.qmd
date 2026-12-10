@@ -1,0 +1,75 @@
+---
+# 著作（works）の原稿テンプレート（_design/architecture.md §8.2）．
+# 使い方は _templates/manuscripts/README.md を参照．「<」と「>」で囲んだ部分はすべて置き換えること．
+# 日付は YYYY-MM-DD の形で直接書く（today，now，last-modified は使わない）．
+title: "<題名>"
+subtitle: "<副題．不要なら行ごと削除する>"
+author:
+  - name:
+      literal: Cryolite
+date: "<初版の公開日 YYYY-MM-DD．以後変更しない>"
+date-modified: "<この版の公開日 YYYY-MM-DD>"
+abstract: |
+  <要旨>
+description: "<SNS と一覧に表示する短い説明>"
+keywords: ["<キーワード>"]
+categories: ["<主題>"]
+# 英語の著作では次の行を有効にし，本文末尾の付録の見出しも英語にする（References，Revision History）．
+# lang: en
+
+# 引用（§9.4）．csl には，著作のディレクトリに複製した CSL のファイル名を書く．
+bibliography: references.bib
+csl: chicago-author-date-cryolite.csl
+
+# ライセンスと著作権（§15.5）．license は単一の値で書き，text には Markdown を使わない．
+license:
+  text: "特記のない限り，本文と自作の図表等は CC BY 4.0，文中のオリジナルのサンプルコードは MIT License の下で提供する．第三者の著作物を除く．"
+  url: "https://cryolite.net/policies/license/"
+copyright: "© <初版の公開年> Cryolite"
+
+# 版と書誌情報（§11）．版番号は著者が決め，引用符で囲んだ文字列で書く．
+citation:
+  type: article                   # CSL の文献種別（article / report / book など）
+  version: "<版番号 MAJOR.MINOR>"
+  issued: "<この版の公開日 YYYY-MM-DD．date-modified と同じ値>"
+  url: https://cryolite.net/works/<slug>/v<版番号>/
+  pdf-url: https://cryolite.net/works/<slug>/v<版番号>/<slug>-v<版番号>.pdf
+format:
+  html:
+    other-links:
+      - text: "PDF（第 <版番号> 版）"
+        icon: file-pdf
+        href: /works/<slug>/v<版番号>/<slug>-v<版番号>.pdf
+
+# 最初の版を公開するまでは下書きとする．公開するときにこの行を削除する（§11.10）．
+draft: true
+---
+
+<!--
+引用の書き方（Pandoc の引用構文．_design/architecture.md §9.3，§9.4）
+- 括弧付きの引用：[@key]．頁の指定：[@key, 45] または [@key, 45--47]．
+- 複数の文献：[@key1; @key2]．
+- 著者名を省く：[-@key]．
+- 叙述形式：@key [45] は……．日本語の文に空白なしで続けるときは @{key}は…… と書く．
+- 日本語の文に続けて @keyは と書くと，日本語の部分までキーとして読まれ，参照が壊れる．
+  角括弧の形式 [@key] か，波括弧の形式 @{key} を使う．
+- 相互参照も同様に [@thm-label] の形式で書く．
+- 書誌データは references.bib に置く．書誌データを推測で作らない．
+-->
+
+## はじめに
+
+（ここに本文を書く．）
+
+## 参考文献 {.appendix .unnumbered}
+
+<!-- 参考文献表を置く場所．HTML 版では付録に，PDF 版では本文の後に出力される（_design/architecture.md §9.4.5）． -->
+
+::: {#refs}
+:::
+
+## 改訂履歴 {.appendix .unnumbered}
+
+| 版 | 公開日 | 固定 URL | 改訂内容 |
+| --- | --- | --- | --- |
+| （版番号） | （公開日） | （この版の固定 URL） | （改訂内容） |

@@ -148,7 +148,7 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 50. **一覧の対象の文書がないと，Quarto は警告を出す（`WARN: The listing in '…' using the following contents: … doesn't match any files or folders.`）．** サイトのビルドは成功する．また Quarto は，サイトをレンダリングすると `.gitignore` に `**/*.quarto_ipynb` を加える【実験】．→ §13.3．
 51. **HTML 版の定理の本文の欧文は，欧文の字形を斜体を持つフォントから取る場合だけ斜体になる．** 定理の本文には `font-synthesis-style: none` を指定している（和文の疑似斜体を防ぐため．§9.5.4）．Windows 11 の Chrome（2026-12-10）では，Quarto の既定の書体の指定（Bootstrap の `system-ui` 始まり）と，和文フォントを先頭に置いた指定のどちらでも，定理の本文の欧文が正体になった．欧文フォント（Segoe UI，Times New Roman）を先頭に置くと斜体になった．その場合，和文に接する「……」は欧文の字形（ベースラインの点）になる【実験】．→ U5．
 52. **サイト名の ASCII のアポストロフィは，HTML では組版用の引用符になり，フィードではそのまま残る．** `website.title: "Cryolite's Miscellany"` は，HTML の `<title>`，ナビゲーションバー，`og:title` と `og:site_name` では Pandoc の smart 拡張で `Cryolite’s`（U+2019）になり，フィードの `<title>` では `Cryolite's` のままだった．`\'` でエスケープすると HTML は `'` になるが，フィードの題名に `\` が残る．設定に `’` を直接書くと，どちらも `’` になる【実験】．→ U38（設定に `’` を書くことにした）．
-53. **GitHub Pages は，公開元の設定の前から「ブランチからのデプロイ」で動いていた．** push のたびに組込みのワークフロー「pages build and deployment」が Jekyll でリポジトリの中身を組み，https://cryolite.github.io/ で公開していた．README がトップページになり，`CLAUDE.md` や `.qmd` の原稿はそのまま公開され，`_` で始まるディレクトリは出なかった．公開元を GitHub Actions に切り替えた直後も，この Jekyll 版の公開は続いていた．公式文書は，公開元を切り替えたときに既存のデプロイがどうなるかを述べていない【実験：2026-12-10．GitHub の公開 API と，サイトへの HTTP の要求で確認】．→ §13.4．
+53. **GitHub Pages は，公開元の設定の前から「ブランチからのデプロイ」で動いていた．** push のたびに組込みのワークフロー「pages build and deployment」が Jekyll でリポジトリの中身を組み，https://cryolite.github.io/ で公開していた．README がトップページになり，`CLAUDE.md` や `.qmd` の原稿はそのまま公開され，`_` で始まるディレクトリは出なかった．公開元を GitHub Actions に切り替えた直後も，この Jekyll 版の公開は続いていた．公式文書は，公開元を切り替えたときに既存のデプロイがどうなるかを述べていない【実験：2026-12-10．GitHub の公開 API と，サイトへの HTTP の要求で確認】．切り替えた後の最初の push（`622b83d`）では，組込みのワークフローは動かず，独自のワークフロー（Publish）だけが動いた．公開中のサイトは，切り替えの前の最後の組み立て（`3efb83c` を組んだもの．ページの中のスタイルシートの URL に付く版の値で確認）のままだった【実験：2026-12-10】．→ §13.4．
 
 ---
 
@@ -1368,7 +1368,8 @@ GitHub Pages の公開元を「GitHub Actions」にする．`actions/upload-page
 ### 13.4 GitHub と DNS の設定（著者が実施する．AI は行わない）
 
 1. リポジトリの Settings → Pages → Build and deployment → Source を「GitHub Actions」にする（**実施済み**．2026-12-10．著者）．GitHub が勧めるワークフローの雛形は使わない（`.github/workflows/publish.yml` がある）．
-   - 切り替えの前は「ブランチからのデプロイ」で，Jekyll 版が https://cryolite.github.io/ で公開されていた．切り替えた直後も公開は続いていた（§3.3 の 53）．デプロイのジョブは段階 3 まで無効なので，新しいデプロイは起きない．
+   - 切り替えの前は「ブランチからのデプロイ」で，Jekyll 版が https://cryolite.github.io/ で公開されていた．切り替えた直後も公開は続いていた（§3.3 の 53）．
+   - 切り替えた後の push では，Jekyll の組み立て（pages build and deployment）は動かない．デプロイのジョブも段階 3 まで無効なので，新しいデプロイは起きず，公開中のサイトは切り替えの前の最後の組み立てのまま残る（§3.3 の 53）．
    - Jekyll 版を取り下げるには，リポジトリのトップページの「GitHub Pages」の「Your site is live at」の横の「…」から「Unpublish site」を選ぶ．今のデプロイが取り除かれる．リポジトリの設定と中身には影響せず，後でワークフローが成功すれば新しいデプロイが作られる【文書：Unpublishing a GitHub Pages site】．取り下げるかどうかは著者が決める（2026-12-10 時点では取り下げていない）．
 2. プロフィールの設定で `cryolite.net` を検証する（TXT レコード `_github-pages-challenge-<ユーザー名>.cryolite.net`）．
 3. DNS を設定する．
@@ -2020,3 +2021,4 @@ GitHub
 | 2026-12-10 | アクセス解析とコメント欄（U7．設けない），クローラーへの方針（U8．すべて許す），翻訳の構成（U10．保留），本文の書き手（U41．著者が書く），SNS 用の画像とファビコン（U42．当面は置かない）を決定した．あわせて §7，§8.5，§10.3，§10.4，U7，U8，U10，U41，U42，§19 を更新した |
 | 2026-12-10 | サイト名と説明を決定（U38．「Cryolite’s Miscellany」）．`_quarto.yml` に反映した．サイト名のアポストロフィを U+2019 で書くことにし，その理由を §3.3 の 52 に記録した．あわせて §8.5，U38，§19 を更新した |
 | 2026-12-10 | GitHub Pages の公開元を GitHub Actions に切り替えたこと（§13.4 の手順 1．著者が実施）と，切り替えの前後の Pages の状態を記録した．最初の CI の実行の結果（SHA-256 形式のリポジトリでのビルドと検査．P19 の一部）を記録した．あわせて §3.3，§12.6，§13.4，P19，§19 を更新した |
+| 2026-12-10 | 公開元の切り替えの後の最初の push で，Jekyll の組み立てが動かず，切り替えの前の最後の組み立てが公開されたまま残ったことを記録した．あわせて §3.3，§13.4 を更新した |

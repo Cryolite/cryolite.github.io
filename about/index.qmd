@@ -1,0 +1,4 @@
+---
+# 著者について（_design/architecture.md §6.2）．本文は著者が書く．
+title: "著者について"
+---

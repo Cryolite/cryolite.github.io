@@ -1,7 +1,4 @@
-# サイト共通の設定．
-# 現時点では，版とライセンスの表示に必要な項目だけを定める．その他の項目（サイト名，
-# ナビゲーション，テーマなど）は，サイトの骨格を実装する段階で追加する
-# （_design/architecture.md §8.5）．
+# サイト共通の設定（_design/architecture.md §8.5）．
 project:
   type: website
   resources:
@@ -51,6 +48,36 @@ copyright: "© Cryolite"
 
 website:
   site-url: "https://cryolite.net"
+  # 各ページから GitHub 上の原稿を参照できるようにする（§10.4）．
+  repo-url: "https://github.com/Cryolite/cryolite.github.io"
+  repo-actions: [source]
+  # SNS 用のメタデータ（§10.3）．
+  open-graph: true
+  twitter-card: true
+  search:
+    location: navbar
+    type: overlay
+  navbar:
+    left:
+      - text: "著作"
+        href: works/index.qmd
+      - text: "エッセイ"
+        href: essays/index.qmd
+      - text: "研究ノート"
+        href: notes/index.qmd
+      - text: "プロジェクト"
+        href: projects/index.qmd
+      - text: "著者について"
+        href: about/index.qmd
+      - text: "方針"
+        href: policies/index.qmd
+    right:
+      - icon: rss
+        href: index.xml
+        aria-label: "RSS"
+      - icon: github
+        href: "https://github.com/Cryolite/cryolite.github.io"
+        aria-label: "GitHub"
   page-footer:
     center: "© Cryolite．特記のない限り，本文と図表は [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)，コードは MIT License の下で提供する．第三者の著作物を除く．[ライセンス方針](/policies/license/index.qmd)"
 

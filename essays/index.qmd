@@ -1,0 +1,8 @@
+---
+# エッセイの一覧（_design/architecture.md §10.1）．
+title: "エッセイ"
+listing:
+  contents: "./*/index.qmd"
+  sort: "date desc"
+  feed: true
+---

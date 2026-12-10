@@ -2,8 +2,8 @@
 
 Cryolite による学術的・知的出版のためのリポジトリです．https://cryolite.net/ で公開する Web サイトの原稿とビルド設定を管理します．
 
-> **現状：設計段階**
-> サイト本体はまだ実装していません（ライセンス表示，版の表示と検査，引用，PDF の組版，それに合わせた HTML 版の強調と定理の表示に関わる部分だけを実装済みです）．設計は [_design/architecture.md](_design/architecture.md) にまとめています（2026-12-10 に承認）．
+> **現状：サイトの骨格を実装中**
+> サイトはまだ公開していません．ライセンス表示，版の表示と検査，引用，PDF の組版，HTML 版の強調と定理の表示，一覧とナビゲーションを実装済みです．設計は [_design/architecture.md](_design/architecture.md) にまとめています（2026-12-10 に承認）．
 
 ## 目的
 
@@ -80,6 +80,7 @@ works/             著作（版ごとの固定スナップショットを含む�
 essays/            エッセイ
 notes/             研究ノート
 projects/          プロジェクト
+about/             著者について
 policies/          版，引用，ライセンスなどの方針
 assets/            スタイル，引用スタイル（CSL の上流のファイルと改変版），画像
 _templates/        Quarto の template partial，PDF のプリアンブル，HTML 版の Lua フィルタ，原稿テンプレート

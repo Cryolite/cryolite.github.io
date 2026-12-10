@@ -1,0 +1,11 @@
+---
+# 方針の一覧（_design/architecture.md §6.2）．
+title: "方針"
+listing:
+  contents: "./*/index.qmd"
+  type: table
+  fields: [title, description]
+  sort: "title"
+  sort-ui: false
+  filter-ui: false
+---

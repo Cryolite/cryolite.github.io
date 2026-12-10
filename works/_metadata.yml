@@ -1,6 +1,4 @@
-# 著作（works）の共通設定．
-# 現時点では，版，引用，ライセンス，PDF の組版に必要な項目だけを定める．その他の項目は，
-# サイトの骨格を実装する段階で追加する（_design/architecture.md §8.3）．
+# 著作（works）の共通設定（_design/architecture.md §8.3）．
 #
 # 著作では，次の項目を共通設定に頼らず，各原稿の front matter に書く．
 # 版スナップショットの表示が，共通設定の変更によって変わらないようにするためである．
@@ -10,6 +8,12 @@
 # 他形式へのリンクを出さない．サイトのビルド（quarto render --to html）では PDF を生成しないため，
 # リンク切れになる．PDF へのリンクは，各原稿の other-links で固定した PDF を指す（§11.4）．
 format-links: false
+
+# Google Scholar 用の citation_* メタタグを出力する（§9.6）．
+google-scholar: true
+
+# 節に番号を付ける．節の相互参照（[@sec-x] 節）に必要である（§9.2）．
+number-sections: true
 
 # 日付の欄の語（U6．_design/architecture.md §11.8）．著作の date は初版の公開日，date-modified はこの版の公開日である．
 # 日本語の文書だけを上書きする（英語の文書は Quarto の既定の Published と Modified）．

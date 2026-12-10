@@ -7,6 +7,11 @@ subtitle: "<副題．不要なら行ごと削除する>"
 author:
   - name:
       literal: Cryolite
+# 日本語名の共著者は，literal に「姓 名」の順の表記も書く（§8.1）．例：
+#  - name:
+#      literal: 試験 太郎
+#      family: 試験
+#      given: 太郎
 date: "<初版の公開日 YYYY-MM-DD．以後変更しない>"
 date-modified: "<この版の公開日 YYYY-MM-DD>"
 abstract: |

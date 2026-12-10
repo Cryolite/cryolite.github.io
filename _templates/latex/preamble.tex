@@ -132,6 +132,17 @@ end
 }
 \makeatother
 
+% ===== 定理などの番号（U32．2026-12-10 決定）=====
+% Quarto は，LaTeX では定理などを節ごとの番号で宣言する（\newtheorem{theorem}{定理}[section] など）が，
+% HTML では通し番号にする．同じ定理が両方で同じ番号になるよう，PDF も通し番号にする
+% （_design/architecture.md §9.2）．定理型の宣言の後（文書の開始時）に，番号を節から切り離す．
+\makeatletter
+\AtBeginDocument{%
+  \@for\cryolite@thm:=theorem,lemma,corollary,proposition,conjecture,definition,example,exercise,%
+      algorithm,refremark,refsolution\do{%
+    \@ifundefined{c@\cryolite@thm}{}{\counterwithout{\cryolite@thm}{section}}}}
+\makeatother
+
 % ===== 図表の見出しの区切り（U29．2026-12-10 決定）=====
 % 「図 1　見出し」のように，番号と見出しの間を全角の空白（1\zw）で区切る（_design/architecture.md §9.5.3）．
 % _quarto.yml の crossref.title-delim を空にすると Quarto は \captionsetup{labelsep=none} とするので，

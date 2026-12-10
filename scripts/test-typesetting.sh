@@ -7,6 +7,7 @@
 #   3. pdftotext：等幅の和文 1 字が欧文 2 字分の幅であること（ソースコードの桁位置がそろうこと）
 #   4. HTML 版：plain 様式の定理の本文の和文が <span class="cjk"> で囲まれること（Lua フィルタ theorem-cjk.lua）
 #   5. 和文に接する「…」「—」が，文字のまま LaTeX に渡されること（Lua フィルタ ja-punct.lua）
+#   6. pdftotext：版面の右端を越える文字がないこと（コードの長い行の折り返しを含む）
 # 生成した PDF の視覚的な確認は，人が行う（最後に PDF の場所を表示する）．
 #
 # 使い方：scripts/setup-fonts.sh を実行して CRYOLITE_FONT_DIR を設定したうえで，
@@ -110,13 +111,27 @@ if [[ -z "$tex" ]] || ! grep -q '……' "$tex" || ! grep -q '——' "$tex" || 
   status=1
 fi
 
+# 6. 版面の右端
+# 本文の行長は 41 字（41\zw = 451pt．_templates/latex/preamble.tex）で，左右中央に置く．
+# どの文字も版面の右端を越えないこと（コードの長い行が折り返されることを含む）．
+# microtype（Quarto が読み込む）は行末の約物をわずかに余白へ突き出す（character protrusion）．
+# この突き出しと字形の輪郭による 3pt 以下の差は許容する．コードの行のはみ出しは，これよりはるかに大きい．
+width="$(pdfinfo "$pdf" | sed -n 's/^Page size: *\([0-9.]*\) x.*/\1/p')"
+right="$(awk -v w="$width" 'BEGIN { printf "%.3f", (w + 41 * 11 * 72 / 72.27) / 2 + 3 }')"
+over="$(pdftotext -bbox "$pdf" - | sed -n 's/.*xMax="\([0-9.]*\)".*>\(.*\)<\/word>.*/\1 \2/p' | awk -v r="$right" '$1 > r')"
+if [[ -n "$over" ]]; then
+  echo "不合格: 版面の右端（${right}pt）を越える文字がある："
+  echo "$over" | head -n 5
+  status=1
+fi
+
 echo
 echo "埋め込まれたフォント："
 pdffonts "$pdf"
 echo
 echo "PDF：$out/$pdf"
 if [[ $status -eq 0 ]]; then
-  echo "組版テストに合格した（ログ，フォント，等幅の桁位置，HTML 版の定理の本文，和文の約物の検査）．視覚的な品質は PDF を見て確かめること．"
+  echo "組版テストに合格した（ログ，フォント，等幅の桁位置，HTML 版の定理の本文，和文の約物，版面の右端の検査）．視覚的な品質は PDF を見て確かめること．"
 else
   echo "組版テストに不合格．"
 fi

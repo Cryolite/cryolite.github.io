@@ -132,6 +132,19 @@ end
 }
 \makeatother
 
+% ===== コードの長い行（U28．2026-12-10 決定）=====
+% PDF は横にスクロールできないので，コードの長い行を折り返す（fvextra．_design/architecture.md §9.5.3）．
+% - 空白で折り返すことを優先し，空白のない長い語（識別子，文字列，和文のコメント）は任意の位置で折り返す．
+% - 構文の色分けのマクロ（\StringTok{…} など）の中でも折り返す．
+% - 折り返した位置には，fvextra の既定の記号（Libertinus Math の字形）が付く．
+% - Quarto が定義する Highlighting 環境（fancyvrb）に加え，言語を指定しないコードブロックが使う
+%   verbatim 環境も fancyvrb の Verbatim に置き換えて，同じように折り返す．
+%   コールアウトのために読み込まれる tcolorbox が verbatim パッケージで verbatim 環境を定義し直すので，
+%   置き換えは文書の開始時（すべてのパッケージの読み込みの後）に行う．
+\usepackage{fvextra}
+\fvset{breaklines, breakanywhere, breakpreferspaces, breaknonspaceingroup}
+\AtBeginDocument{\RecustomVerbatimEnvironment{verbatim}{Verbatim}{}}
+
 % ===== URL =====
 % Pandoc はメタデータの値を LaTeX 用にエスケープする（_ を \_ に，# を \# になど）．
 % 奥付（after-body.tex）で URL をリンクとして出力するために，エスケープを元に戻す（cryolite_url）．

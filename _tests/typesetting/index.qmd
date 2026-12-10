@@ -116,6 +116,13 @@ plain 様式の定理（定理，補題など）の本文では，和文は正�
 def mean(xs: list[float]) -> float:
     # 平均を返す（空のリストは扱わない）
     return sum(xs) / len(xs)  # 割り算
+
+result = mean([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0])  # 長い行の折り返しの試験
+label = "a_long_string_without_any_spaces_to_check_that_it_is_broken_at_an_arbitrary_position"
+```
+
+```
+言語を指定しないコードブロック：空白を含む長い行 aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj kkkk
 ```
 
 等幅の和文 1 字は欧文 2 字分の幅になる（各行の末尾の目印の位置がそろう．組版テストが検査する）：

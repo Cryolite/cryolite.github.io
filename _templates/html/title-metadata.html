@@ -1,0 +1,125 @@
+$-- SPDX-FileCopyrightText: 2020-2024 Posit Software, PBC
+$-- SPDX-FileCopyrightText: 2026 Cryolite
+$-- SPDX-License-Identifier: MIT
+$--
+$-- Quarto 1.11.9 の share/formats/html/templates/title-metadata.html を複製し，
+$-- 版の表示と版スナップショットの告知を追加した template partial である．
+$-- 複製元の Quarto は MIT License（Copyright (c) 2020-2024 Posit Software, PBC）で配布されている．
+$-- 「追加（ここから）」と「追加（ここまで）」で囲んだ部分以外は複製元のまま変更しない．
+$-- Quarto を更新するときは，複製元との差分を確認すること（_design/architecture.md §11.8）．
+$--
+$if(by-affiliation/first)$
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">$labels.authors$</div>
+  <div class="quarto-title-meta-heading">$labels.affiliations$</div>
+  
+  $for(by-author)$
+  <div class="quarto-title-meta-contents">
+    <p class="author">$_title-meta-author.html()$</p>
+  </div>
+  <div class="quarto-title-meta-contents">
+    $for(by-author.affiliations)$
+    <p class="affiliation">
+      $if(it.url)$
+      <a href="$it.url$">
+      $endif$
+      $it.name$
+      $if(it.url)$
+      </a>
+      $endif$
+    </p>
+    $endfor$
+  </div>
+  $endfor$
+</div>
+$endif$
+
+<div class="quarto-title-meta">
+
+  $if(by-affiliation)$
+  $elseif(by-author)$
+  <div>
+    <div class="quarto-title-meta-heading">$labels.authors$</div>
+    <div class="quarto-title-meta-contents">
+      $for(by-author)$
+       <p>$_title-meta-author.html()$</p>
+      $endfor$
+    </div>
+  </div>
+  $endif$
+  
+  $if(date)$
+  <div>
+    <div class="quarto-title-meta-heading">$labels.published$</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">$date$</p>
+    </div>
+  </div>
+  $endif$
+
+  $if(date-modified)$
+  <div>
+    <div class="quarto-title-meta-heading">$labels.modified$</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">$date-modified$</p>
+    </div>
+  </div>
+  $endif$
+  
+  $-- ===== 追加（ここから）：版番号と，この版の固定 URL =====
+  $if(citation.version)$
+  <div>
+    <div class="quarto-title-meta-heading">$quarto.language.cryolite-version$</div>
+    <div class="quarto-title-meta-contents">
+      <p class="cryolite-version">$citation.version$</p>
+    </div>
+  </div>
+  $if(citation.url)$
+  <div>
+    <div class="quarto-title-meta-heading">$quarto.language.cryolite-version-url$</div>
+    <div class="quarto-title-meta-contents">
+      <p class="cryolite-version-url"><a href="$citation.url$">$citation.url$</a></p>
+    </div>
+  </div>
+  $endif$
+  $endif$
+  $-- ===== 追加（ここまで） =====
+
+  $if(doi)$
+  <div>
+    <div class="quarto-title-meta-heading">$labels.doi$</div>
+    <div class="quarto-title-meta-contents">
+      <p class="doi">
+        <a href="https://doi.org/$doi$">$doi$</a>
+      </p>
+    </div>
+  </div>
+  $endif$
+</div>
+  
+$-- ===== 追加（ここから）：版スナップショットの告知（cryolite.snapshot は版ディレクトリの _metadata.yml で設定する） =====
+$if(cryolite.snapshot)$
+<div class="alert alert-secondary cryolite-snapshot-notice" role="note">
+  $quarto.language.cryolite-snapshot-notice$
+  <a href="../">$quarto.language.cryolite-snapshot-latest$</a>
+</div>
+$endif$
+$-- ===== 追加（ここまで） =====
+
+$if(abstract)$
+<div>
+  <div class="abstract">
+    <div class="block-title">$labels.abstract$</div>
+    $abstract$
+  </div>
+</div>
+$endif$
+
+$if(keywords)$
+<div>
+  <div class="keywords">
+    <div class="block-title">$labels.keywords$</div>
+    <p>$for(keywords)$$it$$sep$, $endfor$</p>
+  </div>
+</div>
+$endif$

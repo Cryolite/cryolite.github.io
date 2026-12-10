@@ -1,0 +1,14 @@
+# UI 文字列．文書の lang に応じて ja または en の値が使われる．
+# - cryolite- で始まるキーは，このサイト独自の UI 文字列である（_templates/ の partial で使う）．
+# - Quarto 標準の訳語（「作者」「セクション」「練習」など）の上書きは，
+#   著者の決定（_design/architecture.md の U6）を待って追加する．
+ja:
+  cryolite-version: "版"
+  cryolite-version-url: "この版の固定 URL"
+  cryolite-snapshot-notice: "このページは，この文献の特定の版を固定して公開するものであり，公開後に内容を変更しない．"
+  cryolite-snapshot-latest: "最新版を見る"
+en:
+  cryolite-version: "Version"
+  cryolite-version-url: "Permanent URL of this version"
+  cryolite-snapshot-notice: "This page is a fixed copy of a specific version of this document. Its content is not changed after publication."
+  cryolite-snapshot-latest: "View the latest version"

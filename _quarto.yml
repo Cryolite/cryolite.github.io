@@ -56,9 +56,11 @@ format:
       - default
       - assets/styles.scss
 
-# Lua フィルタ（_design/architecture.md §14 の 13）．
+# Lua フィルタ（_design/architecture.md §14 の 13，14）．
 # - theorem-cjk.lua：HTML 版の定理の本文の和文を <span class="cjk"> で囲む（§9.5.4）．
 #   Quarto が定理を処理した後に実行するため，quarto の後に置く．
+# - ja-punct.lua：PDF 版で，和文に接する「…」「—」を和文の書体で組ませる（§9.5.4．U27）．
 filters:
   - quarto
   - _templates/html/theorem-cjk.lua
+  - _templates/latex/ja-punct.lua

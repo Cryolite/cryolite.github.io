@@ -6,6 +6,7 @@
 #      指定した 17 のフォントファイルがすべて使われていること
 #   3. pdftotext：等幅の和文 1 字が欧文 2 字分の幅であること（ソースコードの桁位置がそろうこと）
 #   4. HTML 版：plain 様式の定理の本文の和文が <span class="cjk"> で囲まれること（Lua フィルタ theorem-cjk.lua）
+#   5. 和文に接する「…」「—」が，文字のまま LaTeX に渡されること（Lua フィルタ ja-punct.lua）
 # 生成した PDF の視覚的な確認は，人が行う（最後に PDF の場所を表示する）．
 #
 # 使い方：scripts/setup-fonts.sh を実行して CRYOLITE_FONT_DIR を設定したうえで，
@@ -30,7 +31,7 @@ cd "$out"
 log="works/typesetting-test/index.log"
 pdf="_site/works/typesetting-test/index.pdf"
 status=0
-if ! quarto render works/typesetting-test/index.qmd --to pdf -M latex-clean:false; then
+if ! quarto render works/typesetting-test/index.qmd --to pdf -M latex-clean:false -M keep-tex:true; then
   echo "不合格: PDF の生成に失敗した．LaTeX のログの該当箇所："
   grep -n -E "Missing character|^! " "$log" || true
   exit 1
@@ -101,13 +102,21 @@ else
   status=1
 fi
 
+# 5. 和文の約物
+# 試験用の文献の「……」と「——」が，\ldots や --- に変換されずに LaTeX に渡されていること．
+tex="$(find works/typesetting-test _site/works/typesetting-test -name index.tex 2>/dev/null | head -n 1)"
+if [[ -z "$tex" ]] || ! grep -q '……' "$tex" || ! grep -q '——' "$tex" || grep -q '\\ldots\\ldots' "$tex"; then
+  echo "不合格: 和文に接する「……」「——」が，文字のまま LaTeX に渡されていない（${tex:-LaTeX の原稿が見つからない}）．"
+  status=1
+fi
+
 echo
 echo "埋め込まれたフォント："
 pdffonts "$pdf"
 echo
 echo "PDF：$out/$pdf"
 if [[ $status -eq 0 ]]; then
-  echo "組版テストに合格した（ログ，フォント，等幅の桁位置，HTML 版の定理の本文の検査）．視覚的な品質は PDF を見て確かめること．"
+  echo "組版テストに合格した（ログ，フォント，等幅の桁位置，HTML 版の定理の本文，和文の約物の検査）．視覚的な品質は PDF を見て確かめること．"
 else
   echo "組版テストに不合格．"
 fi

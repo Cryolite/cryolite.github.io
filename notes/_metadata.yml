@@ -1,0 +1,13 @@
+# 研究ノート（notes）の共通設定（_design/architecture.md §8.4）．
+# 著者は各原稿の front matter に書く（U40）．ここでは与えない（一覧ページにも著者の欄が出るため．§3.3 の 49）．
+
+# 全ノートの表題部に，未完成の着想や検討の記録である旨の告知を付ける（U13）．
+# 告知の文言は _language.yml の cryolite-note-notice で与える（著者が決める）．与えていない言語では表示しない．
+# 一覧のページ（notes/index.qmd）では cryolite.note を false にして打ち消す．
+cryolite:
+  note: true
+
+format:
+  html:
+    template-partials:
+      - /_templates/html/title-metadata.html   # 研究ノートの告知

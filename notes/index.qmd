@@ -3,6 +3,9 @@
 title: "研究ノート"
 # 一覧のページには，付録の「ライセンス」欄と「著作権」欄を出さない（U20）．全ページのフッターにライセンスの表示がある．
 appendix-style: none
+# 研究ノートの告知（notes/_metadata.yml）は，一覧のページには出さない．
+cryolite:
+  note: false
 listing:
   contents: "./*/index.qmd"
   sort: "date desc"

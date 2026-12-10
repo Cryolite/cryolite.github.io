@@ -3,7 +3,7 @@ $-- SPDX-FileCopyrightText: 2026 Cryolite
 $-- SPDX-License-Identifier: MIT
 $--
 $-- Quarto 1.11.9 の share/formats/html/templates/title-metadata.html を複製し，
-$-- 版の表示と版スナップショットの告知を追加した template partial である．
+$-- 版の表示，版スナップショットの告知，研究ノートの告知を追加した template partial である．
 $-- 複製元の Quarto は MIT License（Copyright (c) 2020-2024 Posit Software, PBC）で配布されている．
 $-- 「追加（ここから）」と「追加（ここまで）」で囲んだ部分以外は複製元のまま変更しない．
 $-- Quarto を更新するときは，複製元との差分を確認すること（_design/architecture.md §11.8）．
@@ -103,6 +103,17 @@ $if(cryolite.snapshot)$
   $quarto.language.cryolite-snapshot-notice$
   <a href="../">$quarto.language.cryolite-snapshot-latest$</a>
 </div>
+$endif$
+$-- ===== 追加（ここまで） =====
+
+$-- ===== 追加（ここから）：研究ノートの告知（U13．cryolite.note は notes/_metadata.yml で設定する．
+$-- 文言は _language.yml の cryolite-note-notice で与え，与えていない言語では表示しない） =====
+$if(cryolite.note)$
+$if(quarto.language.cryolite-note-notice)$
+<div class="alert alert-secondary cryolite-note-notice" role="note">
+  $quarto.language.cryolite-note-notice$
+</div>
+$endif$
 $endif$
 $-- ===== 追加（ここまで） =====
 

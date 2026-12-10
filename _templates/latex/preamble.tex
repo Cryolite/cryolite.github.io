@@ -1,0 +1,138 @@
+% PDF 版（LuaLaTeX）の共通プリアンブル（_design/architecture.md §9.5）．
+% works/_metadata.yml の include-in-header で読み込む．Quarto の LaTeX テンプレートが
+% unicode-math（fontspec を含む）を読み込んだ後に挿入される．
+%
+% 方針
+% - 書体は，scripts/setup-fonts.sh が取得したフォントファイルだけを，ファイル名で明示して使う．
+%   名前による検索は行わない（暗黙的な代替や，別の版の混入を防ぐ）．
+% - 欠けたグリフはエラーにする．
+% - 和文の斜体と太字斜体は，明示的に設定した疑似斜体（FakeSlant=0.2）とする．
+
+% ===== フォントのディレクトリ =====
+% 環境変数 CRYOLITE_FONT_DIR が指すディレクトリからフォントを読み込む．
+% 設定されていない場合は，代替の書体を使わずにエラーで止める．
+\directlua{
+  local dir = os.getenv("CRYOLITE_FONT_DIR")
+  if dir == nil or dir == "" then
+    tex.error("CRYOLITE_FONT_DIR is not set. Run scripts/setup-fonts.sh and export CRYOLITE_FONT_DIR.")
+  else
+    token.set_macro("CryoliteFontDir", (dir:gsub("/*$", "/")))
+  end
+}
+
+% ===== 厳格さ =====
+% フォントにないグリフを使うとエラーにする（Missing character を見逃さない）．
+\tracinglostchars=3
+
+% ===== 版面 =====
+% A4（jlreq の paper=a4），本文 11pt（jlreq の fontsize=11pt）．
+% 本文の行長は和文の字送りの整数倍（41 字．約 158.5mm）とし，左右中央に置く．天地の余白は 25mm．
+% jlreq の版面指定（line_length など）は名前に _ を含み，Quarto の classoption では渡せないため，
+% geometry で指定する．
+\usepackage{geometry}
+\geometry{textwidth=41\zw, hcentering, top=25mm, bottom=25mm}
+
+% ===== 欧文の書体 =====
+% 本文：Libertinus Serif．サンセリフ：TeX Gyre Heros．等幅：DejaVu Sans Mono．
+% いずれも専用に設計された Regular，Bold，Italic（Oblique），Bold Italic（Bold Oblique）を使う．
+\setmainfont{LibertinusSerif}[
+  Path=\CryoliteFontDir, Extension=.otf,
+  UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\setsansfont{texgyreheros}[
+  Path=\CryoliteFontDir, Extension=.otf,
+  UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmonofont{DejaVuSansMono}[
+  Path=\CryoliteFontDir, Extension=.ttf,
+  UprightFont=*, BoldFont=*-Bold, ItalicFont=*-Oblique, BoldItalicFont=*-BoldOblique]
+
+% ===== 数式 =====
+% 数式：Libertinus Math（unicode-math）．\mathrm，\mathbf，\mathit などの文字用の書体は本文と同じ書体にする．
+% Libertinus Math には太字版がないため，\boldsymbol は数式用の太字斜体の字形（\symbfit）に対応させる．
+% Libertinus Math には筆記体の字形の切り替えがないため，\mathcal と \mathscr は同じ字形になる．
+\setmathfont{LibertinusMath-Regular.otf}[Path=\CryoliteFontDir]
+\setmathrm{LibertinusSerif}[
+  Path=\CryoliteFontDir, Extension=.otf,
+  UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\setmathsf{texgyreheros}[
+  Path=\CryoliteFontDir, Extension=.otf,
+  UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmathtt{DejaVuSansMono}[
+  Path=\CryoliteFontDir, Extension=.ttf,
+  UprightFont=*, BoldFont=*-Bold, ItalicFont=*-Oblique, BoldItalicFont=*-BoldOblique]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}}
+
+% ===== Lua の補助関数 =====
+\usepackage{luacode}
+\begin{luacode*}
+-- 等幅の和文の倍率：和文 1 字（倍率 1 のとき本文の文字の大きさ）を，等幅の欧文 2 字分の幅にする．
+function cryolite_mono_jscale(latin_width)
+  local size = tex.sp(token.get_macro("f@size") .. "pt")
+  return string.format("%.6f", 2 * latin_width / size)
+end
+-- Pandoc が LaTeX 用にエスケープした URL を元に戻して，リンクとして出力する（奥付で使う）．
+function cryolite_url(s)
+  s = s:gsub("\\textasciitilde%s*{}", "~"):gsub("\\textasciitilde%s*", "~")
+  s = s:gsub("\\([#$%%&_{}])", "%1"):gsub("%-{}", "-"):gsub("%s+", "")
+  tex.sprint("\\href{"); tex.sprint(-2, s); tex.sprint("}{\\nolinkurl{"); tex.sprint(-2, s); tex.sprint("}}")
+end
+\end{luacode*}
+
+% ===== 和文の書体 =====
+% 本文（明朝）：Noto Serif CJK JP．見出し・ゴシック：Noto Sans CJK JP．
+% 等幅の文脈の和文：Noto Sans CJK JP（字送りは下の \setmonojfont の説明を参照）．
+% 専用の Bold を使い，疑似太字は使わない．斜体と太字斜体は，それぞれ Regular と Bold を基礎とする
+% 疑似斜体（FakeSlant=0.2．暫定値）を明示的に設定する．
+% match：\rmfamily，\sffamily，\ttfamily の切り替えに和文の書体も連動させる．
+\usepackage[match]{luatexja-fontspec}
+\setmainjfont{NotoSerifCJKjp}[
+  Path=\CryoliteFontDir, Extension=.otf,
+  UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Regular, ItalicFeatures={FakeSlant=0.2},
+  BoldItalicFont=*-Bold, BoldItalicFeatures={FakeSlant=0.2}]
+\setsansjfont{NotoSansCJKjp}[
+  Path=\CryoliteFontDir, Extension=.otf,
+  UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Regular, ItalicFeatures={FakeSlant=0.2},
+  BoldItalicFont=*-Bold, BoldItalicFeatures={FakeSlant=0.2}]
+% 等幅の文脈の和文（U25．2026-12-10 決定）：Noto Sans CJK JP．ソースコードの桁位置をそろえるため，
+% 和文 1 字の字送りを欧文の等幅 2 字分にする．
+% - JFM=mono：全字を 1 字幅とし，字間の詰めや空きを入れない（LuaTeX-ja の jfm-mono）．
+% - Scale：等幅の欧文（DejaVu Sans Mono）の 1 字の幅を測り，和文 1 字がその 2 倍になる倍率を求める．
+% - 等幅の文脈では，和欧間と和文間の自動の空き（xkanjiskip，kanjiskip）を入れない．
+\setbox0=\hbox{\ttfamily 0}
+\edef\CryoliteMonoJScale{\directlua{tex.sprint(cryolite_mono_jscale(tex.box[0].width))}}
+\setmonojfont{NotoSansCJKjp}[
+  Path=\CryoliteFontDir, Extension=.otf,
+  YokoFeatures={JFM=mono}, Scale=\CryoliteMonoJScale,
+  UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Regular, ItalicFeatures={FakeSlant=0.2},
+  BoldItalicFont=*-Bold, BoldItalicFeatures={FakeSlant=0.2}]
+\AddToHook{ttfamily}{\ltjsetparameter{autospacing=false, autoxspacing=false}}
+
+% ===== 強調と定理の本文 =====
+% 強調（\emph）は，欧文と和文のそれぞれについて，周囲の字形を反転させる（P17，U24．2026-12-10 決定）．
+% - 周囲が正体なら斜体に，斜体なら正体にする．入れ子の深さに応じて交互に切り替わる．
+% - 太字（字の太さ）とは独立に扱う．
+% - LuaTeX-ja は強調の和文をゴシックに切り替えるよう \em を書き換えているが，これを置き換える．
+% plain 様式の定理（定理，補題，系，命題，予想，アルゴリズム）の本文は，欧文を斜体，和文を正体とする（U24）．
+% そのため定理の本文の中の強調は，欧文を正体に，和文を斜体にする．
+\makeatletter
+\def\cryolite@shape@it{it}
+\def\cryolite@shape@sl{sl}
+\newcommand\cryolite@ifslanted[3]{%
+  \edef\cryolite@shape{#1}%
+  \ifx\cryolite@shape\cryolite@shape@it #2\else\ifx\cryolite@shape\cryolite@shape@sl #2\else #3\fi\fi}
+\AtBeginDocument{%
+  \DeclareRobustCommand\em{%
+    \@nomath\em
+    \cryolite@ifslanted{\f@shape}{\romanshape{\shapedefault}}{\romanshape{\itdefault}}%
+    \cryolite@ifslanted{\k@shape}{\kanjishape{\shapedefault}}{\kanjishape{\itdefault}}%
+    \selectfont}%
+  \def\th@plain{\itshape\kanjishape{\shapedefault}\selectfont}%
+}
+\makeatother
+
+% ===== URL =====
+% Pandoc はメタデータの値を LaTeX 用にエスケープする（_ を \_ に，# を \# になど）．
+% 奥付（after-body.tex）で URL をリンクとして出力するために，エスケープを元に戻す（cryolite_url）．
+\newcommand\CryoliteURL[1]{\directlua{cryolite_url([==[\detokenize{#1}]==])}}

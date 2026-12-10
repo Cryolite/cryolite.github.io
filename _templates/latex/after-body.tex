@@ -1,0 +1,30 @@
+$-- 奥付（版，公開日，固定 URL，著作権，ライセンス）（_design/architecture.md §11.8，§15.5）．
+$-- Quarto の after-body.tex は中身が空の部品であり，本文と参考文献の後に挿入される．
+$-- HTML 版の表題部の版の表示と，付録の「著作権」欄・「ライセンス」欄に相当する内容を出力する．
+$-- 値は front matter または共通設定の citation，date，date-modified，copyright，license から取る．
+$-- URL は preamble.tex の \CryoliteURL でエスケープを戻してリンクにする．
+$-- 奥付がページの境目で分かれないよう，ひとまとまりの箱（minipage）に入れる．
+\par\bigskip
+\noindent\begin{minipage}{\linewidth}
+\footnotesize
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.3\baselineskip}
+$if(citation.version)$
+\textbf{$quarto.language.cryolite-version$}\quad $citation.version$\par
+$if(date)$
+\textbf{$quarto.language.title-block-published$}\quad $date$\par
+$endif$
+$if(date-modified)$
+\textbf{$quarto.language.title-block-modified$}\quad $date-modified$\par
+$endif$
+$if(citation.url)$
+\textbf{$quarto.language.cryolite-version-url$}\quad \CryoliteURL{$citation.url$}\par
+$endif$
+$endif$
+$if(copyright.statement)$
+\textbf{$quarto.language.section-title-copyright$}\quad $copyright.statement$\par
+$endif$
+$for(license)$
+\textbf{$quarto.language.section-title-reuse$}\quad $license.text$$if(license.url)$\quad \CryoliteURL{$license.url$}$endif$\par
+$endfor$
+\end{minipage}

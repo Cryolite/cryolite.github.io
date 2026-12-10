@@ -1,0 +1,142 @@
+---
+# 組版テスト用の文献（_design/architecture.md §9.5.6）．
+# scripts/test-typesetting.sh が，リポジトリの複製の works/ に著作として置き，著作の共通設定
+# （works/_metadata.yml）で PDF にする．サイトには出力しない（_ で始まるディレクトリ）．
+# 書誌データ（references.bib）は架空の試験用データである．
+title: "組版試験：Typesetting Test for cryolite.net"
+subtitle: "和文と欧文の書体，和欧混植，見出し，引用，数式，ソースコード"
+author:
+  - name:
+      literal: Cryolite
+lang: ja
+date: 2027-01-15
+date-modified: 2027-01-15
+abstract: |
+  これは PDF の組版を確かめるための試験用の文書である．This document tests the typesetting of the PDF.
+number-sections: true
+bibliography: references.bib
+csl: chicago-author-date-cryolite.csl
+license:
+  text: "試験用のライセンス表示（記号を含む URL の試験）"
+  url: "https://example.com/a_b/c*d#sec_1?q=1&r=%20"
+copyright: "© 2027 Cryolite"
+citation:
+  type: article
+  version: "0.1"
+  url: https://cryolite.net/works/typesetting-test/v0.1/
+---
+
+## 和文の書体
+
+明朝体の標準：吾輩は猫である．名前はまだ無い．どこで生れたかとんと見当がつかぬ．
+
+- 標準：永遠の和文組版
+- 太字：**永遠の和文組版**
+- 斜体（疑似斜体）：*永遠の和文組版*
+- 太字斜体（太字の疑似斜体）：***永遠の和文組版***
+- 強調の入れ子：*外側の強調と _内側の強調_ の組み合わせ*，*一段 _二段 *三段* 二段_ 一段*（深さに応じて斜体と正体が交互に切り替わる）
+- 太字と強調：**太字と *太字の中の強調* の組み合わせ**，*強調と **強調の中の太字** の組み合わせ*（強調の切り替えは太字と独立）
+
+ゴシック体（見出しと同じ書体）：`\textsf{永遠の和文組版 \textbf{永遠の和文組版} \textit{永遠の和文組版} \textbf{\textit{永遠の和文組版}}}`{=latex}
+
+## Latin Typefaces
+
+- Serif: Regular *Italic* **Bold** ***Bold Italic*** --- fi fl ffi ffl, é ü ñ ø å ß, 0123456789.
+- Nested emphasis: *one _two *three* two_ one*, **bold *emphasis in bold* bold**.
+- Sans: `\textsf{Regular \textit{Italic} \textbf{Bold} \textbf{\textit{Bold Italic}}}`{=latex}
+- Mono: `code`, `\texttt{Regular \textit{Oblique} \textbf{Bold} \textbf{\textit{Bold Oblique}}}`{=latex}
+- Small capitals: `\textsc{Small Capitals}`{=latex}
+
+## 和欧混植
+
+本文の和文に English words や数字 2026 年 12 月 10 日，単位 25 mm と 11 pt，記号（括弧）と「かぎ括弧」，“curly quotes” と ‘single’，省略記号……，※印，ダッシュ——，範囲 10–20，約物の連続「（例）」．を混ぜて組む．句読点は「，」と「．」を用いる．長い段落で行頭と行末の禁則処理を確かめるため，この文は十分に長くしてある．禁則処理では，句読点や閉じ括弧が行頭に来ないこと，開き括弧が行末に来ないことを確かめる．Latin words such as *typography* and **justification** should mix naturally with Japanese text.
+
+### 第三水準の見出し Third-level Heading
+
+#### 第四水準の見出し Fourth-level Heading
+
+本文．
+
+## 文献引用
+
+括弧付きの引用 [@smith2019a, 50]，複数の文献 [@doe2015; @shiken2020]，叙述形式の @{yamada2021}，翻訳書 [@smithtrans2010]．
+
+## 数式
+
+行内の数式 $f(x) = \sum_{n=0}^{\infty} a_n x^n$ と，次の別行立ての数式：
+
+$$
+\int_{-\infty}^{\infty} e^{-x^2}\,\mathrm{d}x = \sqrt{\pi}
+$$ {#eq-gauss}
+
+[@eq-gauss] を見よ．書体の種類（立体，斜体，太字，太字斜体，黒板太字，筆記体，フラクトゥール，サンセリフ，等幅）：
+
+$$
+\mathrm{Roman}\ x,\quad \mathit{Italic},\quad \mathbf{Bold},\quad \boldsymbol{\alpha\beta x},\quad \mathbb{R}\mathbb{N}\mathbb{Z},\quad \mathcal{FL},\quad \mathscr{FL},\quad \mathfrak{g},\quad \mathsf{X},\quad \mathtt{t}
+$$
+
+::: {#thm-test}
+## 商写像
+同値関係 $\sim$ について，$\pi\colon X \to X/{\sim}$ は全射である．
+:::
+
+::: {.proof}
+自明である．
+:::
+
+## 定理の本文と強調
+
+plain 様式の定理（定理，補題など）の本文では，和文は正体，欧文は斜体になる．強調は周囲の字形を反転させる．
+
+::: {#thm-body}
+## 強調を含む定理
+定理の本文の和文 and Latin text in the body．和文の*強調*と欧文の *emphasis* は周囲と区別され，入れ子の *外側 _内側_ 外側* と *outer _inner_ outer* は交互に切り替わる．**太字**と **bold** は字の太さだけが変わる．
+
+第 2 段落 Second paragraph，行内のコード `code 日本語` と数式 $x \in \mathbb{R}$．
+:::
+
+::: {#lem-body}
+補題の本文 Lemma body，*強調 emphasis*．
+:::
+
+::: {#def-body}
+定義の本文は正体 Definition body is upright，*強調 emphasis*．
+:::
+
+## 注記
+
+::: {.callout-note}
+## 注記の見出し Note
+注記の本文．Callout body.
+:::
+
+## ソースコード
+
+```python
+def mean(xs: list[float]) -> float:
+    # 平均を返す（空のリストは扱わない）
+    return sum(xs) / len(xs)  # 割り算
+```
+
+等幅の和文 1 字は欧文 2 字分の幅になる（各行の末尾の目印の位置がそろう．組版テストが検査する）：
+
+```text
+0123456789 @END
+日本語文字 @END
+ab日本cd語 @END
+（括弧）。 @END
+x=「値」;  @END
+```
+
+脚注の試験^[これは脚注である．A footnote.]．
+
+## 参考文献 {.appendix .unnumbered}
+
+::: {#refs}
+:::
+
+## 改訂履歴 {.appendix .unnumbered}
+
+| 版 | 公開日 | 改訂内容 |
+| --- | --- | --- |
+| 0.1 | 2027-01-15 | 試験 |

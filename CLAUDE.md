@@ -121,7 +121,7 @@ PDF の書体と組版は，設計書 §9.5 に定めてある．LuaLaTeX，LuaT
 
 これについて，次の規則を守る．
 
-- `LICENSES/` のライセンス文を改変しない．整形，改行，誤記の修正も行わない．ライセンス文を加えるのは，著者の指示がある場合に限る．加えるときは公式の配布元から取得した原文をそのまま置き，手で書き写さない．
+- `LICENSES/` のライセンス文と，ルートの `LICENSE`，`LICENSE-CODE` を改変しない．整形，改行，誤記の修正も行わない．ルートの 2 つのファイルは，GitHub での表示のための `LICENSES/CC-BY-4.0.txt` と `LICENSES/MIT.txt` の複製であり，内容を同一に保つ（MIT の `<year> <copyright holders>` も埋めない．設計書 §15.3）．ライセンス文を加えるのは，著者の指示がある場合に限る．加えるときは公式の配布元から取得した原文をそのまま置き，手で書き写さない．
 - ライセンスの選択と変更は著者が行う．`license`，`copyright`，`REUSE.toml` の許諾の内容，方針ページの文言を，著者の指示なしに変更しない．
 - 第三者の著作物（コード，テンプレート，CSL，フォント，画像，引用文など）に，このリポジトリのライセンス（MIT，CC BY 4.0）を当てはめない．第三者のものを加えるときは，設計書 §15.8 の手順に従う．出所とライセンスを一次情報で確かめられない場合は加えない．
 - 第三者のコードを改変して取り込む場合も，元の著作権表示とライセンス表示を残す．
@@ -145,7 +145,7 @@ PDF の書体と組版は，設計書 §9.5 に定めてある．LuaLaTeX，LuaT
 | 区分 | 対象 | AI に許される操作 |
 | --- | --- | --- |
 | 著者領域 | 各文書の原稿（`works/*/index.qmd`，`essays/`，`notes/`，`projects/`，`about/`，`policies/`，`index.qmd`，`404.qmd` の本文），`references.bib`，図表 | 読み取りのみ．変更は明示的な指示の範囲内に限る |
-| 凍結領域 | `works/*/v*/`（版スナップショット），版タグ，`_freeze/`，`LICENSES/`，CSL のファイル（`assets/csl/` の上流のファイルと改変版，各著作のディレクトリの複製） | 変更しない．`_freeze/` は著者の環境での `quarto render` によってのみ更新される |
+| 凍結領域 | `works/*/v*/`（版スナップショット），版タグ，`_freeze/`，`LICENSES/`，ルートの `LICENSE` と `LICENSE-CODE`，CSL のファイル（`assets/csl/` の上流のファイルと改変版，各著作のディレクトリの複製） | 変更しない．`_freeze/` は著者の環境での `quarto render` によってのみ更新される |
 | 基盤領域 | `_quarto.yml`，`_language.yml`，各種別の `_metadata.yml`（版スナップショット内のものを除く），`assets/`，`_templates/`，`_tests/`，`.github/`，`scripts/`，`REUSE.toml`，`_design/`，`README.md`，`CLAUDE.md` | 依頼された作業の範囲で変更してよい．設計に関わる変更は設計書と整合させる |
 
 `_language.yml` の訳語，ページに表示される方針の文言，ライセンスの内容（`license`，`copyright`，`REUSE.toml` の許諾）は，著者が決める．`_templates/typst/biblio.typ` の複製元の部分（Quarto の原文）は変更しない．

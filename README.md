@@ -88,6 +88,8 @@ scripts/           検査，CSL の生成，フォントの取得，組版テス
 _design/           設計文書（サイトには出力しません）
 .github/workflows/ ビルドとデプロイ
 LICENSES/          ライセンス文（MIT，CC BY 4.0，CC BY-SA 3.0）
+LICENSE            CC BY 4.0 のライセンス文（LICENSES/CC-BY-4.0.txt の複製．GitHub での表示用）
+LICENSE-CODE       MIT License のライセンス文（LICENSES/MIT.txt の複製．GitHub での表示用）
 REUSE.toml         ファイルごとのライセンスの宣言
 ```
 
@@ -112,6 +114,7 @@ REUSE.toml         ファイルごとのライセンスの宣言
 - 著作権表示における著者名は Cryolite です．
 - 許諾の対象は，Cryolite が許諾する権限を有する権利に限ります．
 - このリポジトリ内の文書（README.md，CLAUDE.md，設計文書）は文献の本文として扱い，CC BY 4.0 を適用します．
+- ルートの `LICENSE`（CC BY 4.0）と `LICENSE-CODE`（MIT License）は，GitHub のリポジトリのページにライセンスを表示するための，`LICENSES/` のライセンス文の複製です．どちらのライセンスが何に適用されるかは，上の表のとおりです．
 - PDF 版に埋め込まれたフォントは，それぞれのライセンス（SIL Open Font License 1.1，GUST Font License，Bitstream Vera Fonts のライセンス）に従います．フォントファイルはこのリポジトリに含めていません．
 - ファイルごとのライセンスは，[REUSE 仕様](https://reuse.software/)に基づいて [REUSE.toml](REUSE.toml) とファイル内の SPDX 形式の表示で示しています．個別の表示がある場合は，そちらが優先します．
 - ライセンス文は [LICENSES/](LICENSES/) に，配布元の原文のまま収めています（MIT，CC BY 4.0，CC BY-SA 3.0）．

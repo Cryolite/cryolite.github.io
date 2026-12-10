@@ -13,8 +13,8 @@ ja:
   callout-note-title: "注記"                   # ノート
   listing-page-order-by-default: "既定"        # デフォルト
   search-label: "検索"                         # サーチ
-  # 節の参照の語（crossref-sec-prefix．既定は「セクション」）は使わない．_quarto.yml の crossref.sec-prefix を空にし，
-  # 原稿で番号の後に語を書く（[@sec-x] 節）．
+  # 節と式の参照の語（crossref-sec-prefix，crossref-eq-prefix．既定は「セクション」「式」）は使わない．
+  # _quarto.yml の crossref で空にし，原稿で語を書く（[@sec-x] 節，式 ([@eq-x])）．
   # このサイト独自の語
   cryolite-version: "版"
   cryolite-version-url: "この版の固定 URL"

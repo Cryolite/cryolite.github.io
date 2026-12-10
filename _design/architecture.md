@@ -440,7 +440,7 @@ number-sections: true       # （未実装）
 - `csl`（版を持たない文書の既定の CSL），`link-citations: true`（§9.4）
 - `format.html`：Bootstrap テーマと `assets/styles.scss`
 
-現在の `_quarto.yml` には，`project.type`，`project.resources`，`quarto-required`，`lang`，`csl`，`link-citations`，`license`，`copyright`，`website.site-url`，`website.page-footer`，`format.html.theme`（Quarto の既定の Bootstrap テーマ `default` に `assets/styles.scss` を重ねる），`filters`（Quarto の処理の後に `_templates/html/theorem-cjk.lua` を実行する．§9.5.4），`crossref.sec-prefix`（空にする．§9.3）だけを実装してある．その他の項目は，サイトの骨格を実装する段階で追加する．
+現在の `_quarto.yml` には，`project.type`，`project.resources`，`quarto-required`，`lang`，`csl`，`link-citations`，`license`，`copyright`，`website.site-url`，`website.page-footer`，`format.html.theme`（Quarto の既定の Bootstrap テーマ `default` に `assets/styles.scss` を重ねる），`filters`（Quarto の処理の後に `_templates/html/theorem-cjk.lua` を実行する．§9.5.4），`crossref.sec-prefix` と `crossref.eq-prefix`（空にする．§9.3）だけを実装してある．その他の項目は，サイトの骨格を実装する段階で追加する．
 
 ---
 
@@ -473,14 +473,16 @@ number-sections: true       # （未実装）
   | 一覧の並べ替えの既定 | デフォルト | 既定 | `listing-page-order-by-default` |
   | 検索ボタン | サーチ | 検索 | `search-label` |
   | 節の参照 | セクション 1.1 | 1.1 節（語は原稿に書く．§9.3） | `_quarto.yml` の `crossref.sec-prefix: ""` |
+  | 式の参照 | 式 1 | 式 (1)（語と括弧は原稿に書く．§9.3） | `_quarto.yml` の `crossref.eq-prefix: ""` |
 
   - このサイトで表示される語は，Quarto の全 121 語を目印に置き換えた試験サイトで調べた（69 語）【実験】．上の表にない語は Quarto の既定のままとする．
   - アルゴリズムの定理型は，見出しも参照も英語（「Algorithm 1」「alg. 1」）で表示される．Quarto の語ファイルに項目がなく，`_language.yml` では変えられない【実験】．
-  - 式の参照は「式 1」と表示される．日本語の論文で一般的な「式 (1)」にはならない【実験】．
+  - 式の参照は，Quarto の既定では「式 1」と表示され，日本語の論文で一般的な「式 (1)」にならない【実験】．語を空にし，原稿で語と括弧を書く方式にした（2026-12-10 決定）．
 
 ### 9.3 日本語原稿の記法規約
 
 - 節や章の参照には，語が自動では付かない（§9.2）．番号の後に語を書く（例：`[@sec-intro] 節`，`第 [@sec-intro] 節`，`[@sec-intro] 章`）．英語の文書でも語を書く（例：`Section [@sec-intro]`）【実験】．
+- 式の参照にも，語と括弧が自動では付かない（§9.2）．`式 ([@eq-gauss])` と書く．出力は「式 (1)」で，番号の部分が式へのリンクになる．英語の文書では `Equation ([@eq-gauss])` と書く【実験】．
 - 相互参照と引用は角括弧の形式で書く（例：`[@thm-quotient]を参照`，`[@smith2020, p. 3]`）．`@thm-quotientを参照` のように日本語を空白なしで続けると，日本語の部分まで参照キーとして読まれ，参照が解決されない【実験】．
 - 叙述形式の引用を日本語の文に空白なしで続けるときは，キーを波括弧で囲む（例：`@{shiken2020}は`．出力は「試験 (2020年)は」）【実験】．
 - 数式マクロは各著作の原稿の中で定義する（自己完結性のため）．Pandoc は Markdown 中の LaTeX マクロ定義を展開してから各形式に出力する．
@@ -1707,7 +1709,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | U3 | 版番号の体系 | **決定（2026-12-10）**：§11.2，§11.3 |
 | U4 | 引用スタイル | **決定（2026-12-10）**：Chicago Manual of Style 18th edition（Author–Date）．§9.4 |
 | U5 | 書体 | **決定（2026-12-10）**：PDF の書体は §9.5.2．HTML の書体の指定順は，サイトの骨格を実装するときに決める |
-| U6 | 日本語 UI 文字列の語（「著者」「節」「演習」など．版の表示に使う独自の語「版」「この版の固定 URL」「最新版を見る」なども含む） | **決定（2026-12-10）**：§9.2 の表のとおり．独自の語は `_language.yml` の現在の値とする．式の参照の形（「式 1」）とアルゴリズムの定理型の英語の表示は，既知の制約として残る（§9.2） |
+| U6 | 日本語 UI 文字列の語（「著者」「節」「演習」など．版の表示に使う独自の語「版」「この版の固定 URL」「最新版を見る」なども含む） | **決定（2026-12-10）**：§9.2 の表のとおり．独自の語は `_language.yml` の現在の値とする．式の参照は「式 (1)」とし，語と括弧を原稿に書く（§9.3）．アルゴリズムの定理型の英語の表示は，既知の制約として残る（§9.2） |
 | U7 | アクセス解析とコメント欄の有無 | 当面は設けない |
 | U8 | クローラー（AI の学習用を含む）への方針と `robots.txt` | ― |
 | U9 | DOI の付与と長期保存（Zenodo，Internet Archive，Software Heritage など）．Zenodo の「全版を代表する DOI」と「版ごとの DOI」は，本設計の恒久 URL と固定 URL に対応づけられる | 将来の検討課題 |
@@ -1885,3 +1887,4 @@ GitHub
 | 2026-12-10 | 同じ姓の日本人著者を区別するときのピリオドの扱いを決定（U23．当面は受け入れる）．改善の方法の検討結果を記録し，F10 を加えた．あわせて §3.3，§9.4.5 を更新した |
 | 2026-12-10 | UI の語を決定（U6）．著者，公開日（著作では初版公開日とこの版の公開日），演習，注，注記，既定，検索とし，節の参照の語を原稿に書く方式にした．`_language.yml`，`_quarto.yml` の `crossref`，`works/_metadata.yml` の `language`，原稿テンプレート，組版テストの文献に反映した．あわせて §3.3，§8.5，§9.2，§9.3，§11.8，U6 を更新した |
 | 2026-12-10 | P14 と P18 を段階 1 の PoC の対象に加えた（§19） |
+| 2026-12-10 | 式の参照の形を決定（「式 (1)」．U6）．`crossref.eq-prefix` を空にし，原稿で語と括弧を書く方式にした．§8.5，§9.2，§9.3，U6 を更新した |

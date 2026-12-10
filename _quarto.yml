@@ -47,6 +47,12 @@ license:
 copyright: "© Cryolite"
 
 website:
+  # サイト名と説明（U38．2026-12-10 決定）．説明はサイト全体のフィードの説明と，
+  # description を持たないページの SNS 用の説明に使われる．
+  # サイト名のアポストロフィは U+2019（’）で書く．ASCII の ' は，HTML では Pandoc が ’ に変換し，
+  # フィードではそのまま残るので，表記が揃わない（_design/architecture.md §3.3 の 52）．
+  title: "Cryolite’s Miscellany"
+  description: "学術文献に近い体裁の論考と，寝転んで読めるエッセイとが同居する，Cryolite の雑録．"
   site-url: "https://cryolite.net"
   # 各ページから GitHub 上の原稿を参照できるようにする（§10.4）．
   repo-url: "https://github.com/Cryolite/cryolite.github.io"

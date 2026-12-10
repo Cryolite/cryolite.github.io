@@ -147,6 +147,7 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 49. **種別のディレクトリの `_metadata.yml` で与えた著者は，そのディレクトリの一覧ページ（`index.qmd`）にも継承され，表題部に「著者」欄が出る．** 一覧ページの front matter で `author: []` や `author: ""` としても消えず，`null` と `false` はメタデータの検証エラーになる【実験】．→ U40．
 50. **一覧の対象の文書がないと，Quarto は警告を出す（`WARN: The listing in '…' using the following contents: … doesn't match any files or folders.`）．** サイトのビルドは成功する．また Quarto は，サイトをレンダリングすると `.gitignore` に `**/*.quarto_ipynb` を加える【実験】．→ §13.3．
 51. **HTML 版の定理の本文の欧文は，欧文の字形を斜体を持つフォントから取る場合だけ斜体になる．** 定理の本文には `font-synthesis-style: none` を指定している（和文の疑似斜体を防ぐため．§9.5.4）．Windows 11 の Chrome（2026-12-10）では，Quarto の既定の書体の指定（Bootstrap の `system-ui` 始まり）と，和文フォントを先頭に置いた指定のどちらでも，定理の本文の欧文が正体になった．欧文フォント（Segoe UI，Times New Roman）を先頭に置くと斜体になった．その場合，和文に接する「……」は欧文の字形（ベースラインの点）になる【実験】．→ U5．
+52. **サイト名の ASCII のアポストロフィは，HTML では組版用の引用符になり，フィードではそのまま残る．** `website.title: "Cryolite's Miscellany"` は，HTML の `<title>`，ナビゲーションバー，`og:title` と `og:site_name` では Pandoc の smart 拡張で `Cryolite’s`（U+2019）になり，フィードの `<title>` では `Cryolite's` のままだった．`\'` でエスケープすると HTML は `'` になるが，フィードの題名に `\` が残る．設定に `’` を直接書くと，どちらも `’` になる【実験】．→ U38（設定に `’` を書くことにした）．
 
 ---
 
@@ -476,7 +477,7 @@ number-sections: true
 - `csl`（版を持たない文書の既定の CSL），`link-citations: true`（§9.4）
 - `format.html`：Bootstrap テーマと `assets/styles.scss`
 
-現在の `_quarto.yml` には，`project.type`，`project.resources`，`quarto-required`，`lang`，`date-format`（`iso`．§8.1），`csl`，`link-citations`，`license`，`copyright`，`website.site-url`，`website.repo-url`，`website.repo-actions`，`website.open-graph`，`website.twitter-card`，`website.search`（ナビゲーションバーに置く），`website.navbar`，`website.page-footer`，`format.html.theme`（Quarto の既定の Bootstrap テーマ `default` に `assets/styles.scss` を重ねる），`filters`（Quarto の処理の後に `_templates/html/theorem-cjk.lua` を実行する．§9.5.4），`crossref.sec-prefix` と `crossref.eq-prefix`（空にする．§9.3），`crossref.title-delim`（空にする．§9.5.3）を実装してある（段階 2 の途中．2026-12-10）．`website.title` と `website.description` は未実装である（U38）．`website.image` は当面は置かない（U42）．
+現在の `_quarto.yml` には，`project.type`，`project.resources`，`quarto-required`，`lang`，`date-format`（`iso`．§8.1），`csl`，`link-citations`，`license`，`copyright`，`website.site-url`，`website.repo-url`，`website.repo-actions`，`website.open-graph`，`website.twitter-card`，`website.search`（ナビゲーションバーに置く），`website.navbar`，`website.page-footer`，`format.html.theme`（Quarto の既定の Bootstrap テーマ `default` に `assets/styles.scss` を重ねる），`filters`（Quarto の処理の後に `_templates/html/theorem-cjk.lua` を実行する．§9.5.4），`crossref.sec-prefix` と `crossref.eq-prefix`（空にする．§9.3），`crossref.title-delim`（空にする．§9.5.3）を実装してある（段階 2 の途中．2026-12-10）．`website.title`（「Cryolite’s Miscellany」．アポストロフィは U+2019）と `website.description`（「学術文献に近い体裁の論考と，寝転んで読めるエッセイとが同居する，Cryolite の雑録．」）も実装した（U38．2026-12-10 決定）．`website.image` は当面は置かない（U42）．
 
 - ナビゲーションバー：左に「著作」「エッセイ」「研究ノート」「プロジェクト」「著者について」「方針」，右にサイト全体の RSS，GitHub のリポジトリ，検索を置く．
 - 各ページの末尾に，GitHub 上の原稿へのリンク（「ソースコード」．Quarto の既定の語．U6 の調査の 69 語に含まれる）が出る．
@@ -1826,7 +1827,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | U35 | 版の公開履歴のフィード（フィードの日付が初版の公開日になる．§3.3 の 41） | **決定（2026-12-10）**：一覧だけを置き，フィードは置かない（§10.1） |
 | U36 | 日付の表示形式（§3.3 の 43） | **決定（2026-12-10）**：ISO 形式（`date-format: iso`．§8.1） |
 | U37 | 傍注を使うか（P12） | **決定（2026-12-10）**：使わない（§9.1）．試験用のページを見て判断が変われば再考する |
-| U38 | サイト名と説明（`website.title`，`website.description`） | 著者が決める．サイト名がないとフィードが作られず（§3.3 の 48），CI の警告の検査が失敗する |
+| U38 | サイト名と説明（`website.title`，`website.description`） | **決定（2026-12-10）**：サイト名は「Cryolite’s Miscellany」，説明は「学術文献に近い体裁の論考と，寝転んで読めるエッセイとが同居する，Cryolite の雑録．」とする（§8.5）．サイト名のアポストロフィは，HTML とフィードで表記を揃えるため，`_quarto.yml` に U+2019（’）で書く（§3.3 の 52） |
 | U39 | 版の公開履歴のページの置き場所と表示（§10.1） | **決定（2026-12-10）**：`/versions/` に置き，表で「公開日」「題名」「版」を示す．ナビゲーションバーには加えず，著作一覧のページからリンクする |
 | U40 | エッセイ，研究ノート，プロジェクトの著者の与え方（§3.3 の 49） | **決定（2026-12-10）**：種別の `_metadata.yml` ではなく，著作と同じく各原稿の front matter に書く（§8.4．原稿テンプレートに加えた） |
 | U41 | ホーム，著者について，404 の本文と，研究ノートの告知の文言 | **決定（2026-12-10）**：著者が書く．依頼があれば AI が文案を提案する |
@@ -1885,7 +1886,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | 0.9 | PDF の書体と組版の実装（LuaLaTeX．**実施済み**．§9.5，§12.5） | AI（著者の指示による） |
 | 0.10 | 強調，定理の本文，等幅の和文の実装（PDF 版と HTML 版．**実施済み**．§9.5.2，§9.5.4） | AI（著者の指示による） |
 | 1 | PoC（**実施済み**．2026-12-10．結果は §18.2，判断が必要な事項は U27〜U37）：使い捨ての試験サイトで，未解決の事項（P1，P2，P4〜P8，P10〜P12，P14，P18）を検証する（P3 は実装済み，P9 は不要．PDF エンジンは LuaLaTeX に決定済み．T5） | AI（著者の指示による） |
-| 2 | 骨格の実装：`_quarto.yml`，種別ディレクトリ，一覧，about，policies，404，テーマ，`_language.yml`，template partial，CI（ビルドと検査のみ．デプロイは無効にしておく．SHA-256 形式での動作を確かめる．P19）（**実施中**．2026-12-10 開始．一覧，ナビゲーション，著作の共通設定，書体，版の公開履歴，研究ノートの告知の仕組み，CI を実装した．残りは，サイト名と説明（U38），著者が書く本文（U41），CI の push と SHA-256 形式での動作の確認（P19）） | AI（著者の指示による） |
+| 2 | 骨格の実装：`_quarto.yml`，種別ディレクトリ，一覧，about，policies，404，テーマ，`_language.yml`，template partial，CI（ビルドと検査のみ．デプロイは無効にしておく．SHA-256 形式での動作を確かめる．P19）（**実施中**．2026-12-10 開始．一覧，ナビゲーション，著作の共通設定，書体，版の公開履歴，研究ノートの告知の仕組み，CI を実装した．残りは，著者が書く本文（U41），CI の push と SHA-256 形式での動作の確認（P19）） | AI（著者の指示による） |
 | 3 | 公開の準備：GitHub と DNS の設定（§13.4），デプロイの有効化 | 著者 |
 | 4 | 最初のコンテンツの公開 | 著者 |
 | 5 | 検査の自動化（F1 から F3） | AI（著者の指示による） |
@@ -2011,3 +2012,4 @@ GitHub
 | 2026-12-10 | エッセイ，研究ノート，プロジェクトの著者を各原稿に書くことを決定（U40）．原稿テンプレートに著者を加えた．あわせて §8.4，U40 を更新した |
 | 2026-12-10 | 研究ノートの告知の扱いを決定（U13．状態は表示せず，共通の告知を付ける）．`title-metadata.html` と `notes/_metadata.yml` で告知の仕組みを実装した（文言は著者が決める）．あわせて §7，§8.4，§14，U13 を更新した |
 | 2026-12-10 | アクセス解析とコメント欄（U7．設けない），クローラーへの方針（U8．すべて許す），翻訳の構成（U10．保留），本文の書き手（U41．著者が書く），SNS 用の画像とファビコン（U42．当面は置かない）を決定した．あわせて §7，§8.5，§10.3，§10.4，U7，U8，U10，U41，U42，§19 を更新した |
+| 2026-12-10 | サイト名と説明を決定（U38．「Cryolite’s Miscellany」）．`_quarto.yml` に反映した．サイト名のアポストロフィを U+2019 で書くことにし，その理由を §3.3 の 52 に記録した．あわせて §8.5，U38，§19 を更新した |

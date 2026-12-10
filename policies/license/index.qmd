@@ -1,0 +1,76 @@
+---
+title: "ライセンス方針"
+description: "cryolite.net で公開するコンテンツのライセンスと，その適用範囲"
+---
+
+本サイト（<https://cryolite.net/>）と，その原稿を管理する GitHub リポジトリ [Cryolite/cryolite.github.io](https://github.com/Cryolite/cryolite.github.io) で公開するコンテンツには，次の方針でライセンスを適用する．
+
+## 概要
+
+| 対象 | ライセンス |
+| --- | --- |
+| 論考，エッセイ，研究ノート，その他の文献の本文，および自作の図表等 | [CC BY 4.0](#cc-by) |
+| 出版基盤のオリジナルの実装コード，スクリプト，スタイルシート，および文献中のオリジナルのサンプルコード | [MIT License](#mit) |
+| 実験データ，データセット，AI のモデルウェイト | 個別に定める（[包括的な許諾の対象外](#exclusions)） |
+| 第三者の著作物，および別途ライセンスが指定されているコンテンツ | 各権利者の権利と利用条件に従う（[包括的な許諾の対象外](#exclusions)） |
+
+著作権表示における著者名は Cryolite とする．本方針による許諾は，Cryolite が許諾する権限を有する権利に限られる．
+
+## CC BY 4.0 {#cc-by}
+
+論考，エッセイ，研究ノート，その他の文献の本文，および自作の図表等には，クリエイティブ・コモンズ 表示 4.0 国際（CC BY 4.0）ライセンスを適用する．
+
+- ライセンスの要約：<https://creativecommons.org/licenses/by/4.0/deed.ja>
+- ライセンスの条文：<https://creativecommons.org/licenses/by/4.0/legalcode>（リポジトリの [LICENSES/CC-BY-4.0.txt](https://github.com/Cryolite/cryolite.github.io/blob/main/LICENSES/CC-BY-4.0.txt) にも収める）
+
+利用する際は，ライセンスの条件に従ってクレジットを表示すること．Creative Commons は，題名，著者，出典，ライセンスを示すことを推奨している．たとえば次のように表示する．
+
+> 『題名』Cryolite，https://cryolite.net/works/…，CC BY 4.0
+
+版番号を持つ文献の特定の版を利用する場合は，その版の固定 URL を出典として示すことを勧める．
+
+## MIT License {#mit}
+
+出版基盤のオリジナルの実装コード，スクリプト，スタイルシート，および文献中のオリジナルのサンプルコードには，MIT License を適用する．
+
+- ライセンスの条文：リポジトリの [LICENSES/MIT.txt](https://github.com/Cryolite/cryolite.github.io/blob/main/LICENSES/MIT.txt)
+
+## 包括的な許諾の対象としないもの {#exclusions}
+
+### 実験データ，データセット，AI のモデルウェイト
+
+これらのライセンスは個別に定める．上記の CC BY 4.0 と MIT License による包括的な許諾の対象とはしない．個別の定めがない限り，本方針による許諾はこれらに及ばない．
+
+### 第三者の著作物など
+
+第三者の著作物，および別途ライセンスが指定されているコンテンツは，それぞれの権利者の権利と利用条件に従う．本サイトの CC BY 4.0 と MIT License は，これらには適用されない．たとえば次のものが該当する．
+
+- 文献の中で引用した文章や図表
+- 第三者が作成した図表や画像
+- 本サイトの生成に用いるソフトウェア（Quarto）と，それが Web ページに含めるライブラリ（スタイルシート，JavaScript，アイコンなど）
+- 閲覧時に外部から読み込まれるライブラリ（数式の表示など）
+- PDF 版に埋め込まれたフォント（[下記](#fonts)）
+- 引用スタイル（CSL）のファイル（[下記](#csl)）
+
+### 引用スタイル {#csl}
+
+本サイトの引用と参考文献の書式には，[Citation Style Language](https://citationstyles.org/)（CSL）プロジェクトが配布する「Chicago Manual of Style 18th edition (author-date)」のスタイル（`chicago-author-date.csl`）を使用している．日本語の文書でも英語の表記規約で引用と参考文献を整形するため，このスタイルには，同プロジェクトが配布する英語（en-US）のロケールの定義を日本語の文書向けに追加する改変を加えている．
+
+元のスタイル，ロケール，改変版は，いずれも [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) で提供される．本サイトの CC BY 4.0 と MIT License は適用されない．リポジトリには，元のスタイルとロケールを配布元のファイルのまま収め，改変版とその生成手順もあわせて収めている．
+
+### PDF 版のフォント {#fonts}
+
+PDF 版には，次のフォントの一部が埋め込まれている．これらのフォントは，それぞれのライセンスに従う．本サイトの CC BY 4.0 と MIT License は適用されない．
+
+| フォント | ライセンス |
+| --- | --- |
+| Noto Serif CJK JP，Noto Sans CJK JP | SIL Open Font License 1.1 |
+| Libertinus Serif，Libertinus Math | SIL Open Font License 1.1 |
+| TeX Gyre Heros | GUST Font License |
+| DejaVu Sans Mono | Bitstream Vera Fonts のライセンス（DejaVu による変更はパブリックドメイン） |
+
+## 個別の表示 {#individual}
+
+個別の文献や素材に本方針と異なるライセンスが表示されている場合は，その表示に従う．各文献のライセンスは，HTML 版では末尾の「ライセンス」欄に，PDF 版では末尾に表示する．
+
+GitHub リポジトリ内のファイルごとのライセンスは，[REUSE 仕様](https://reuse.software/)に基づいて，[REUSE.toml](https://github.com/Cryolite/cryolite.github.io/blob/main/REUSE.toml) とファイル内の SPDX 形式の表示で示す．

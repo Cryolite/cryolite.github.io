@@ -61,6 +61,8 @@ draft: true
 - 相互参照も同様に [@thm-label] の形式で書く．
 - 節や章の参照には，語が自動では付かない．番号の後に語を書く：[@sec-label] 節，第 [@sec-label] 節，[@sec-label] 章．
 - 式の参照にも，語と括弧が自動では付かない：式 ([@eq-label])．出力は「式 (1)」．
+- 独自の定理型（「原則」など）は，使わない標準の型の名前を front matter で変えて作る（§9.2）．
+  例：language: {ja: {crossref-cnj-title: "原則"}} とし，::: {#cnj-label} で書いて [@cnj-label] で参照する．
 - 書誌データは references.bib に置く．書誌データを推測で作らない．
 -->
 

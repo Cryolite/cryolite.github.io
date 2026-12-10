@@ -35,8 +35,8 @@
 
 ### 2.3 公開済みの版を変更しない
 
-- 版スナップショット `works/<slug>/v<版>/` の原稿，資源，PDF を変更，削除，再生成しない．付帯設定の `_metadata.yml` も，著者の指示がない限り変更しない．
-- 版を作らずに，公開済みの最新版の原稿（`works/<slug>/` の本文や資源）を main 上で変更しない．誤字や脱字の訂正も新しい版として公開する．
+- 版スナップショット `articles/<slug>/v<版>/` の原稿，資源，PDF を変更，削除，再生成しない．付帯設定の `_metadata.yml` も，著者の指示がない限り変更しない．
+- 版を作らずに，公開済みの最新版の原稿（`articles/<slug>/` の本文や資源）を main 上で変更しない．誤字や脱字の訂正も新しい版として公開する．
 - 版タグ `<slug>/v<版>` を作成，移動，削除しない（作成するのも著者の指示がある場合だけ）．
 - 版番号，`date`，`date-modified`，`citation.*` の値を，AI の判断で決めたり変えたりしない．
 - 公開済みの URL（スラッグ，ディレクトリ名）を変更しない．
@@ -56,7 +56,7 @@
 - 版番号は著者が決める．著者に問われて MAJOR か MINOR かの見解を述べる場合も，根拠を示した提案にとどめる．判断が曖昧な場合は，独断で決めずに著者に判断を求める．
 - 版番号は，引用符で囲んだ文字列として書く（例：`version: "1.10"`）．YAML では引用符のない `1.10` が数値の 1.1 になる．先頭に不要なゼロを付けない．
 - 版番号を比べるときは，各構成要素を整数として比べる（1.9 < 1.10）．文字列として比べない．
-- 版の公開を補助した後や，`works/` を変更した後は，`quarto run scripts/check-versions.ts` を実行する．結果を報告し，エラーを握りつぶさない．
+- 版の公開を補助した後や，`articles/` を変更した後は，`quarto run scripts/check-versions.ts` を実行する．結果を報告し，エラーを握りつぶさない．
 
 ### 2.5 引用スタイルと書誌データの規約を守る
 
@@ -68,9 +68,9 @@
 - **CSL を取得しない．** ビルドのたびに最新の CSL を取得する仕組みを作らない．新しい CSL やロケールを加えるのは，著者の指示がある場合に限る．加えるときは次の手順を守る．
   - `assets/csl/upstream/styles/<取得元のコミット ID の先頭 12 文字>/` または `assets/csl/upstream/locales/<同>/` に，配布元のファイルをそのまま置く．
   - 取得元の URL，コミット ID，SHA-256 を，`REUSE.toml` と設計書 §9.4 に記録する．
-- **CSL の固定．** 著作では，著作のディレクトリに置いた標準の CSL の複製を，front matter で `csl: chicago-author-date-cryolite.csl` のように相対パスで指定する．`/` 始まりのパスは Quarto が解決しない．公開済みの著作の CSL を差し替えるときは，新しい版として公開する．
+- **CSL の固定．** 論考では，論考のディレクトリに置いた標準の CSL の複製を，front matter で `csl: chicago-author-date-cryolite.csl` のように相対パスで指定する．`/` 始まりのパスは Quarto が解決しない．公開済みの論考の CSL を差し替えるときは，新しい版として公開する．
 - **citeproc の統一．** HTML 版と PDF 版の両方で，Pandoc の citeproc を使う．Typst 独自の文献処理に切り替えない．
-- **書誌データの形式．** 書誌データは BibTeX 形式（`.bib`）で書く．種類ごとの書き方は，`_templates/manuscripts/work/references.bib` の雛形と設計書 §9.4.4 に従う．技術規格に `@standard` を使わない（法令として整形される）．
+- **書誌データの形式．** 書誌データは BibTeX 形式（`.bib`）で書く．種類ごとの書き方は，`_templates/manuscripts/article/references.bib` の雛形と設計書 §9.4.4 に従う．技術規格に `@standard` を使わない（法令として整形される）．
 - **原語の表記を保つ．** 著者名と表題は原語の表記のまま書く．`langid` で言語を示し，大文字を保つ語は `{…}` で囲む．表記を英語に揃えるなどの書き換えをしない．
 - **本文中の引用の書き方．** Pandoc の引用構文を使う．日本語の文に続けるときは `[@key]` か `@{key}` と書く．
 - **並び順は標準のままにする．** 参考文献表の並び順は，citeproc と CSL の標準の並べ替えに従う（設計書 §9.4.7）．日本語の文献が五十音順に並ばないことは，著者が受け入れた既知の制約である．
@@ -112,7 +112,7 @@ PDF の書体と組版は，設計書 §9.5 に定めてある．LuaLaTeX，LuaT
   - 欧文に疑似斜体を，和文に疑似太字を使わない．
   - `\tracinglostchars=3` を弱めない．
   - コールアウトのアイコン（`callout-icon: false`）を有効にしない．指定外のフォントが埋め込まれるからである．
-- **検査する．** `preamble.tex`，`after-body.tex`，`works/_metadata.yml` の PDF 設定，TeX Live，Quarto のいずれかを変えたら，`scripts/test-typesetting.sh` を実行する．LaTeX のログ，`pdffonts` の結果，等幅の桁位置と HTML 版の定理の本文の検査の結果，生成した PDF の場所を報告する．`assets/styles.scss`，`_templates/html/theorem-cjk.lua`，`_templates/latex/ja-punct.lua` を変えたときも実行する．強調と定理の本文の字形は自動では検査されないので，生成した PDF で確かめる．視覚的な品質の最終確認は著者が行う．
+- **検査する．** `preamble.tex`，`after-body.tex`，`articles/_metadata.yml` の PDF 設定，TeX Live，Quarto のいずれかを変えたら，`scripts/test-typesetting.sh` を実行する．LaTeX のログ，`pdffonts` の結果，等幅の桁位置と HTML 版の定理の本文の検査の結果，生成した PDF の場所を報告する．`assets/styles.scss`，`_templates/html/theorem-cjk.lua`，`_templates/latex/ja-punct.lua` を変えたときも実行する．強調と定理の本文の字形は自動では検査されないので，生成した PDF で確かめる．視覚的な品質の最終確認は著者が行う．
 - **フォントを置かない．** フォントファイルをリポジトリに置かない．フォントの版を変えるときは，`scripts/setup-fonts.sh` の一覧を著者の指示に従って更新する．フォントのライセンスは元のライセンスに従う．
 - **導入しない．** フォントの取得（`scripts/setup-fonts.sh` の実行）と TeX Live のパッケージの導入は，環境の変更に当たる（§2.8）．試験のために実行するときは，`CRYOLITE_FONT_DIR` をスクラッチ領域などに向け，ユーザーの環境を変えない．
 - **数式は MathJax と共通の記法で書く．** 原稿の数式には，MathJax でも使える命令（`\mathbf`，`\boldsymbol`，`\mathbb`，`\mathcal`，`\mathfrak` など）を使う．`\symbf` などの unicode-math 固有の命令は使わない．
@@ -151,8 +151,8 @@ PDF の書体と組版は，設計書 §9.5 に定めてある．LuaLaTeX，LuaT
 
 | 区分 | 対象 | AI に許される操作 |
 | --- | --- | --- |
-| 著者領域 | 各文書の原稿（`works/*/index.qmd`，`essays/`，`notes/`，`projects/`，`about/`，`policies/`，`index.qmd`，`404.qmd` の本文），`references.bib`，図表 | 読み取りのみ．変更は明示的な指示の範囲内に限る |
-| 凍結領域 | `works/*/v*/`（版スナップショット），版タグ，`_freeze/`，`LICENSES/`，ルートの `LICENSE` と `LICENSE-CODE`，CSL のファイル（`assets/csl/` の上流のファイルと改変版，各著作のディレクトリの複製） | 変更しない．`_freeze/` は著者の環境での `quarto render` によってのみ更新される |
+| 著者領域 | 各文書の原稿（`articles/*/index.qmd`，`essays/`，`notes/`，`projects/`，`about/`，`policies/`，`index.qmd`，`404.qmd` の本文），`references.bib`，図表 | 読み取りのみ．変更は明示的な指示の範囲内に限る |
+| 凍結領域 | `articles/*/v*/`（版スナップショット），版タグ，`_freeze/`，`LICENSES/`，ルートの `LICENSE` と `LICENSE-CODE`，CSL のファイル（`assets/csl/` の上流のファイルと改変版，各論考のディレクトリの複製） | 変更しない．`_freeze/` は著者の環境での `quarto render` によってのみ更新される |
 | 基盤領域 | `_quarto.yml`，`_language.yml`，各種別の `_metadata.yml`（版スナップショット内のものを除く），`assets/`，`_templates/`，`_tests/`，`.github/`，`scripts/`，`REUSE.toml`，`_design/`，`README.md`，`CLAUDE.md` | 依頼された作業の範囲で変更してよい．設計に関わる変更は設計書と整合させる |
 
 `_language.yml` の訳語，ページに表示される方針の文言，ライセンスの内容（`license`，`copyright`，`REUSE.toml` の許諾）は，著者が決める．`_templates/html/title-metadata.html` と `_templates/latex/title.tex` の複製元の部分（Quarto の原文）は変更しない．
@@ -166,8 +166,8 @@ PDF の書体と組版は，設計書 §9.5 に定めてある．LuaLaTeX，LuaT
    - 日付は直接書く．`today`，`now`，`last-modified` は使わない．
    - サイトのビルドではコードを実行しない．実行が必要な文書は `freeze` を使う．
 3. **URL を恒久的に保つ．** 公開した URL は変えない．移動せざるを得ない場合は `aliases` を使う．
-4. **文書を自己完結させる．** 本文に影響する入力（原稿，図，書誌データ，著作では CSL の複製も）は，その文書のディレクトリ内に置く．他の文書へのリンクは `/` で始まるパスで書く．
-5. **main ブランチは公開状態を表す．** 著作の本文の変更は，新しい版として公開する．
+4. **文書を自己完結させる．** 本文に影響する入力（原稿，図，書誌データ，論考では CSL の複製も）は，その文書のディレクトリ内に置く．他の文書へのリンクは `/` で始まるパスで書く．
+5. **main ブランチは公開状態を表す．** 論考の本文の変更は，新しい版として公開する．
 6. **日本語原稿での参照の書き方．** 相互参照と引用は角括弧の形式（`[@thm-x]を参照`）で書く．`@thm-xを` と続けると参照が壊れる．節や章の参照には語が自動で付かないので，番号の後に語を書く（`[@sec-x] 節`，`第 [@sec-x] 節`）．式の参照も語と括弧を書く（`式 ([@eq-x])`．出力は「式 (1)」）．
 
 ## 5. 作業手順
@@ -178,7 +178,7 @@ PDF の書体と組版は，設計書 §9.5 に定めてある．LuaLaTeX，LuaT
 - `quarto render --to html`：サイト全体のビルド（CI と同じ）．
 - `scripts/setup-fonts.sh` と `export CRYOLITE_FONT_DIR=…`：PDF 用フォントの準備（設計書 §12.5．導入に当たるので著者の許可が要る）．
 - `scripts/test-typesetting.sh`：組版テスト（設計書 §9.5.6）．
-- `quarto render works/<slug>/index.qmd --to pdf`：版の PDF の生成．版を公開する手順の中でだけ使う．
+- `quarto render articles/<slug>/index.qmd --to pdf`：版の PDF の生成．版を公開する手順の中でだけ使う．
 - `quarto run scripts/check-versions.ts [--base <ref>]`：版の検査（設計書 §11.7）．
 - レンダリングの警告（未解決の相互参照や引用）を無視しない．
 

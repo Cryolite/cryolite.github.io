@@ -7,7 +7,7 @@ ja:
   title-block-author-single: "著者"            # 作者
   title-block-author-plural: "著者"            # 作者
   listing-page-field-author: "著者"            # 作者
-  title-block-published: "公開日"              # 公開（著作では works/_metadata.yml で「初版公開日」に上書きする）
+  title-block-published: "公開日"              # 公開（論考では articles/_metadata.yml で「初版公開日」に上書きする）
   crossref-exr-title: "演習"                   # 練習
   environment-remark-title: "注"               # 注釈
   callout-note-title: "注記"                   # ノート

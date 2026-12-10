@@ -14,8 +14,8 @@
 //   V5  公開済みの版は，MINOR を 1 繰り上げるか，MAJOR を 1 繰り上げて MINOR を 0 にする順に並ぶ．
 //   V6  最新版の原稿は，最新の版スナップショットと一致する（不変条件 I3．draft: true の文書を除く）．
 //   V7  公開済みの版のファイルは，変更も削除もされていない（不変条件 I1．付帯設定を除く）．
-//   V8  著作ディレクトリの直下に _metadata.yml を置かない（版スナップショットに継承されるため）．
-//   V9  著作の原稿（最新版と各版スナップショット）は，自分のディレクトリにある CSL の複製を
+//   V8  論考ディレクトリの直下に _metadata.yml を置かない（版スナップショットに継承されるため）．
+//   V9  論考の原稿（最新版と各版スナップショット）は，自分のディレクトリにある CSL の複製を
 //       csl で指定し，その複製は assets/csl/ のいずれかの CSL とバイト単位で一致する．
 //       bibliography も，自分のディレクトリにあるファイルを指す（_design/architecture.md §9.4）．
 //   V10 assets/csl/ のファイル（上流の CSL とロケール，改変版）は，変更も削除もされていない．
@@ -177,9 +177,9 @@ function isLocalRelativePath(path: string): boolean {
 async function checkCitationInputs(where: string, dir: string, fm: Meta, cslHashes: Set<string>) {
   const csl = fm["csl"];
   if (typeof csl !== "string") {
-    error(where, "csl がない．著作のディレクトリに CSL の複製を置き，csl でそのファイル名を指定すること．");
+    error(where, "csl がない．論考のディレクトリに CSL の複製を置き，csl でそのファイル名を指定すること．");
   } else if (!isLocalRelativePath(csl)) {
-    error(where, `csl "${csl}" は，著作のディレクトリ内のファイルを相対パスで指すこと（/ 始まりのパスは Quarto が解決しない）．`);
+    error(where, `csl "${csl}" は，論考のディレクトリ内のファイルを相対パスで指すこと（/ 始まりのパスは Quarto が解決しない）．`);
   } else if (!(await isFile(`${dir}/${csl}`))) {
     error(where, `csl で指定したファイル ${dir}/${csl} がない．`);
   } else if (!cslHashes.has(await sha256(`${dir}/${csl}`))) {
@@ -189,7 +189,7 @@ async function checkCitationInputs(where: string, dir: string, fm: Meta, cslHash
   const bibs = bib === undefined ? [] : Array.isArray(bib) ? bib : [bib];
   for (const b of bibs) {
     if (typeof b !== "string" || !isLocalRelativePath(b)) {
-      error(where, `bibliography "${String(b)}" は，著作のディレクトリ内のファイルを相対パスで指すこと．`);
+      error(where, `bibliography "${String(b)}" は，論考のディレクトリ内のファイルを相対パスで指すこと．`);
     } else if (!(await isFile(`${dir}/${b}`))) {
       error(where, `bibliography で指定したファイル ${dir}/${b} がない．`);
     }
@@ -198,11 +198,11 @@ async function checkCitationInputs(where: string, dir: string, fm: Meta, cslHash
 
 // V3, V4
 async function checkSnapshot(siteUrl: string, slug: string, version: Version, cslHashes: Set<string>) {
-  const dir = `works/${slug}/v${version.text}`;
+  const dir = `articles/${slug}/v${version.text}`;
   const pdfName = `${slug}-v${version.text}.pdf`;
-  const expectedUrl = `${siteUrl}/works/${slug}/v${version.text}/`;
+  const expectedUrl = `${siteUrl}/articles/${slug}/v${version.text}/`;
   const expectedPdfUrl = `${expectedUrl}${pdfName}`;
-  const expectedPdfHref = `/works/${slug}/v${version.text}/${pdfName}`;
+  const expectedPdfHref = `/articles/${slug}/v${version.text}/${pdfName}`;
 
   const text = await readText(`${dir}/index.qmd`);
   if (text === null) {
@@ -262,7 +262,7 @@ async function checkSnapshot(siteUrl: string, slug: string, version: Version, cs
 
 // V6
 async function compareLatestWithSnapshot(slug: string, version: Version) {
-  const workDir = `works/${slug}`;
+  const workDir = `articles/${slug}`;
   const snapshotDir = `${workDir}/v${version.text}`;
   const pdfName = `${slug}-v${version.text}.pdf`;
   const latest = (await listFiles(workDir)).filter((f) => !SNAPSHOT_LIKE_RE.test(f.split("/")[0]));
@@ -307,7 +307,7 @@ async function checkImmutability(base: string, baseGiven: boolean) {
     else notes.push("比較できるコミットがないため，公開済みの版と CSL のファイルの変更の検査（V7，V10）を省略した．");
     return;
   }
-  const diff = await git(["diff", "--name-status", "--no-renames", base, "--", "works", "assets/csl"]);
+  const diff = await git(["diff", "--name-status", "--no-renames", base, "--", "articles", "assets/csl"]);
   if (!diff.ok) {
     error("git", `git diff に失敗した：${diff.stderr.trim()}`);
     return;
@@ -319,7 +319,7 @@ async function checkImmutability(base: string, baseGiven: boolean) {
     const parts = path.split("/");
     if (path.startsWith("assets/csl/")) {
       // V10
-      error(path, `CSL のファイルが ${base} から変更または削除された（${status}）．公開済みの著作が使う CSL は変更しない．新しい CSL は別のディレクトリに追加すること．`);
+      error(path, `CSL のファイルが ${base} から変更または削除された（${status}）．公開済みの論考が使う CSL は変更しない．新しい CSL は別のディレクトリに追加すること．`);
     } else if (parts.length >= 4 && SNAPSHOT_DIR_RE.test(parts[2]) && parts.slice(3).join("/") !== "_metadata.yml") {
       error(path, `公開済みの版のファイルが ${base} から変更または削除された（${status}）．公開済みの版は変更できない．`);
     }
@@ -353,17 +353,17 @@ async function main() {
   let versionCount = 0;
   let workDirs: string[] = [];
   try {
-    workDirs = (await subdirectories("works")).filter((d) => !d.startsWith("_") && !d.startsWith("."));
+    workDirs = (await subdirectories("articles")).filter((d) => !d.startsWith("_") && !d.startsWith("."));
   } catch {
-    notes.push("works/ がないため，版の検査（V1〜V6，V8）を省略した．");
+    notes.push("articles/ がないため，版の検査（V1〜V6，V8）を省略した．");
   }
 
   for (const slug of workDirs) {
-    const workDir = `works/${slug}`;
+    const workDir = `articles/${slug}`;
     workCount++;
     if (!SLUG_RE.test(slug)) error(workDir, "スラッグは英小文字，数字，ハイフンで構成すること．");
     if (await isFile(`${workDir}/_metadata.yml`)) {
-      error(workDir, "著作ディレクトリの直下に _metadata.yml を置かないこと（版スナップショットに継承されるため）．"); // V8
+      error(workDir, "論考ディレクトリの直下に _metadata.yml を置かないこと（版スナップショットに継承されるため）．"); // V8
     }
 
     const text = await readText(`${workDir}/index.qmd`);
@@ -413,7 +413,7 @@ async function main() {
     if (draft) {
       notes.push(`${workDir}: draft: true のため，最新版と版スナップショットの一致の検査（V6）を省略した．`);
     } else if (snapshots.length === 0) {
-      error(workDir, "版スナップショットがない．公開する著作には，最新版と同じ内容の版スナップショットが必要である．下書きなら draft: true を指定する．");
+      error(workDir, "版スナップショットがない．公開する論考には，最新版と同じ内容の版スナップショットが必要である．下書きなら draft: true を指定する．");
     } else {
       const newest = snapshots[snapshots.length - 1];
       if (latestVersion && compareVersions(latestVersion, newest) !== 0) {
@@ -432,7 +432,7 @@ async function main() {
     console.error(`${errors.length} 件の問題が見つかった．`);
     Deno.exit(1);
   }
-  console.log(`版の検査に合格した（著作 ${workCount} 件，公開済みの版 ${versionCount} 件）．`);
+  console.log(`版の検査に合格した（論考 ${workCount} 件，公開済みの版 ${versionCount} 件）．`);
 }
 
 await main();

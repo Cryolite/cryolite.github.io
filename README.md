@@ -21,19 +21,19 @@ Cryolite による学術的・知的出版のためのリポジトリです．ht
 
 | 種別 | URL | 内容 |
 | --- | --- | --- |
-| 著作 | `/works/` | 体系的な方法論，科学哲学の論考，研究報告と技術文献．版番号を持ち，HTML 版と PDF 版を公開します |
+| 論考 | `/articles/` | 体系的な方法論，科学哲学の論考，研究報告と技術文献．版番号を持ち，HTML 版と PDF 版を公開します |
 | エッセイ | `/essays/` | 一般読者向けのエッセイ |
 | 研究ノート | `/notes/` | 研究ノートや未完成の着想 |
 | プロジェクト | `/projects/` | 研究開発プロジェクトの紹介 |
 
 ## 版と引用
 
-- 著作には `MAJOR.MINOR` 形式の版番号を付けます．ソフトウェアの Semantic Versioning とは異なり，文献の知的内容の変化を基準とする独自の体系です．
+- 論考には `MAJOR.MINOR` 形式の版番号を付けます．ソフトウェアの Semantic Versioning とは異なり，文献の知的内容の変化を基準とする独自の体系です．
   - `0.x` は公開草稿，`1.0` は正式な初版です（内容の完成，正しさ，査読済みであることは意味しません）．
   - 中心的なテーゼ，原理・定義，主要な論証，結論などを実質的に変えたときは MAJOR を，知的内容の同一性を保ったままの訂正や補足のときは MINOR を繰り上げます．
-- 最新版は `https://cryolite.net/works/<slug>/` で，特定の版は `https://cryolite.net/works/<slug>/v<版>/` で参照できます．
-- 公開した版は変更しません．誤字の訂正も含めて，新しい版として公開します．全著作の版の一覧は `https://cryolite.net/versions/` に掲載します．
-- 特定の箇所（頁，定理番号など）を引用する場合は，版番号と版の固定 URL を示してください．各著作のページには，引用方法と BibTeX を掲載します．
+- 最新版は `https://cryolite.net/articles/<slug>/` で，特定の版は `https://cryolite.net/articles/<slug>/v<版>/` で参照できます．
+- 公開した版は変更しません．誤字の訂正も含めて，新しい版として公開します．全論考の版の一覧は `https://cryolite.net/versions/` に掲載します．
+- 特定の箇所（頁，定理番号など）を引用する場合は，版番号と版の固定 URL を示してください．各論考のページには，引用方法と BibTeX を掲載します．
 - 詳しくはサイトの[版管理規約](https://cryolite.net/policies/versioning/)（原稿は [policies/versioning/index.qmd](policies/versioning/index.qmd)）を参照してください．
 
 ## 技術構成
@@ -70,18 +70,18 @@ sudo apt-get install --no-install-recommends \
 scripts/setup-fonts.sh                 # フォントを取得し，SHA-256 で検証する
 export CRYOLITE_FONT_DIR="$HOME/.cache/cryolite.net/pdf-fonts/v1"
 scripts/test-typesetting.sh            # 組版テスト
-quarto render works/<slug>/index.qmd --to pdf
+quarto render articles/<slug>/index.qmd --to pdf
 ```
 
 ## リポジトリの構成（予定）
 
 ```text
 _quarto.yml        サイト共通の設定
-works/             著作（版ごとの固定スナップショットを含む）
+articles/          論考（版ごとの固定スナップショットを含む）
 essays/            エッセイ
 notes/             研究ノート
 projects/          プロジェクト
-versions/          版の公開履歴（全著作の版の一覧）
+versions/          版の公開履歴（全論考の版の一覧）
 about/             著者について
 policies/          版，引用，ライセンスなどの方針
 assets/            スタイル，引用スタイル（CSL の上流のファイルと改変版），画像
@@ -112,7 +112,7 @@ REUSE.toml         ファイルごとのライセンスの宣言
 | 論考，エッセイ，研究ノート，その他の文献の本文，および自作の図表等 | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
 | 実験データ，データセット，AI のモデルウェイト | 個別に定めます（上記の包括的な許諾の対象外） |
 | 第三者の著作物，および別途ライセンスが指定されているコンテンツ | それぞれの権利者の権利と利用条件に従います |
-| 引用スタイルとロケール（`assets/csl/` と各著作の `*.csl`．[Citation Style Language](https://citationstyles.org/) プロジェクトの配布物と，その改変版） | [CC BY-SA 3.0](LICENSES/CC-BY-SA-3.0.txt)（配布元の表示のまま．本リポジトリの MIT と CC BY 4.0 の対象外） |
+| 引用スタイルとロケール（`assets/csl/` と各論考の `*.csl`．[Citation Style Language](https://citationstyles.org/) プロジェクトの配布物と，その改変版） | [CC BY-SA 3.0](LICENSES/CC-BY-SA-3.0.txt)（配布元の表示のまま．本リポジトリの MIT と CC BY 4.0 の対象外） |
 
 - 著作権表示における著者名は Cryolite です．
 - 許諾の対象は，Cryolite が許諾する権限を有する権利に限ります．

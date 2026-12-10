@@ -17,7 +17,7 @@ categories: ["<主題>"]
 ---
 
 <!--
-引用の書き方は _templates/manuscripts/work/index.qmd の注記を参照すること．
+引用の書き方は _templates/manuscripts/article/index.qmd の注記を参照すること．
 -->
 
 （ここに本文を書く．）

@@ -43,7 +43,7 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 | 2 | 数式，定理，定義，証明，脚注，引用，相互参照 | Quarto 標準の定理環境・相互参照・citeproc，Chicago 第 18 版（著者・年方式）の CSL，日本語原稿の記法規約 | §9 |
 | 3 | 同一原稿から HTML 版と日本語 PDF 版 | 同じ `.qmd` から HTML と PDF（LuaLaTeX，LuaTeX-ja）を生成 | §9.5 |
 | 4 | 書誌情報の管理 | front matter の仕様，`citation` メタデータ，Google Scholar 用メタタグ，引用欄 | §8, §9.6 |
-| 5 | 最新版の恒久 URL と版の固定 URL | `/works/<slug>/` と `/works/<slug>/v<版>/`，版管理規約（`MAJOR.MINOR`） | §6, §11 |
+| 5 | 最新版の恒久 URL と版の固定 URL | `/articles/<slug>/` と `/articles/<slug>/v<版>/`，版管理規約（`MAJOR.MINOR`） | §6, §11 |
 | 6 | 公開済みの版の同一性 | 版スナップショット（原稿の完全な複製と固定 PDF），Git タグ，不変条件，版の検査（`scripts/check-versions.ts`） | §11 |
 | 7 | 検索，RSS，SNS 用メタデータ，レスポンシブ | Quarto 組込み機能 | §10 |
 | 8 | Quarto 標準機能の最大活用 | 独自実装を template partial と小規模な検査に限定 | §14 |
@@ -68,7 +68,7 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 - `quarto-required` は semver の範囲指定として解釈される．`"1.11.9"` と書けば完全一致で固定できる．`"==1.11.9"` は不正である【実験】．
 - `/` で始まるサイト内リンクは，ページの深さに応じた相対リンクに変換される【実験】．
 - `format-links` は他形式へのリンクを制御し，`other-links` は任意のリンクを追加する【文書】．`other-links` に `/` 始まりのパスを書くと，そのまま出力される【実験】．
-- `project.resources` の glob（例：`works/*/v*/*.pdf`）に一致するファイルは出力にそのまま複製される【文書】【実験】．
+- `project.resources` の glob（例：`articles/*/v*/*.pdf`）に一致するファイルは出力にそのまま複製される【文書】【実験】．
 - `citation` メタデータを書くと，付録に整形済みの引用と BibTeX が出力される．`google-scholar: true` では `citation_*` メタタグが出力される【文書】【実験】．
 - 定理型は thm，lem，cor，prp，cnj，def，exm，exr，sol，rem，alg である．証明は `.proof` で書き，番号は付かない【文書】．独自の相互参照型は `kind: float` に限られる【文書】．
 - Quarto 1.11.9 の組込み検索は Fuse.js による曖昧一致で，設定は `threshold: 0.1`，`ignoreLocation: true`，`minMatchCharLength: 2` である【実験：生成物の確認】．
@@ -142,7 +142,7 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 44. **コールアウトの相互参照の語は，日本語の文書でも英語になる．** `#imp-` の参照は「Important 1」となる．見出しの語は `_language.yml` で変えられる【実験】．→ P4．
 45. **Quarto の HTML は，MathJax を `https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js` から読み込む．** 4 系の中の版は固定されない【実験：生成物の確認】．→ T12，P18．
 46. **Quarto が読み込む microtype は，行末の約物をわずかに余白へ突き出す（character protrusion）．** 参考文献表の行末の「.」が，版面の右端を約 1.6pt 越えた．LaTeX は警告を出さない．tcolorbox（コールアウト）は verbatim パッケージを読み込み，`verbatim` 環境を定義し直す【実験】．→ §9.5.3，§9.5.6．
-47. **一覧の `contents` のパターンが `*` で始まると，どの深さのディレクトリにも一致する．** `works/index.qmd` の `contents: "*/index.qmd"` は，各著作の最新版に加えて版スナップショット（`works/<slug>/v<版>/index.qmd`）にも一致した．`"./*/index.qmd"` と書くと直下のディレクトリだけに一致する．ホームの `"works/*/index.qmd"` のようにディレクトリ名で始まるパターンは，そのディレクトリの直下だけに一致する【実験】．→ §10.1．
+47. **一覧の `contents` のパターンが `*` で始まると，どの深さのディレクトリにも一致する．** `articles/index.qmd` の `contents: "*/index.qmd"` は，各論考の最新版に加えて版スナップショット（`articles/<slug>/v<版>/index.qmd`）にも一致した．`"./*/index.qmd"` と書くと直下のディレクトリだけに一致する．ホームの `"articles/*/index.qmd"` のようにディレクトリ名で始まるパターンは，そのディレクトリの直下だけに一致する【実験】．→ §10.1．
 48. **フィードはページ単位で作られ，ページ内のすべての一覧の項目を含む．** `feed` を 1 つ目の一覧だけに指定しても，同じページの 2 つ目の一覧の項目もフィードに入った．フィードには `website.title`（または `feed.title`）が必要で，ないと警告を出してフィードを作らない【実験】【Quarto 1.11.9 のソース】．→ §10.1，U38，U39．
 49. **種別のディレクトリの `_metadata.yml` で与えた著者は，そのディレクトリの一覧ページ（`index.qmd`）にも継承され，表題部に「著者」欄が出る．** 一覧ページの front matter で `author: []` や `author: ""` としても消えず，`null` と `false` はメタデータの検証エラーになる【実験】．→ U40．
 50. **一覧の対象の文書がないと，Quarto は警告を出す（`WARN: The listing in '…' using the following contents: … doesn't match any files or folders.`）．** サイトのビルドは成功する．また Quarto は，サイトをレンダリングすると `.gitignore` に `**/*.quarto_ipynb` を加える【実験】．→ §13.3．
@@ -151,7 +151,7 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 53. **GitHub Pages は，公開元の設定の前から「ブランチからのデプロイ」で動いていた．** push のたびに組込みのワークフロー「pages build and deployment」が Jekyll でリポジトリの中身を組み，https://cryolite.github.io/ で公開していた．README がトップページになり，`CLAUDE.md` や `.qmd` の原稿はそのまま公開され，`_` で始まるディレクトリは出なかった．公開元を GitHub Actions に切り替えた直後も，この Jekyll 版の公開は続いていた．公式文書は，公開元を切り替えたときに既存のデプロイがどうなるかを述べていない【実験：2026-12-10．GitHub の公開 API と，サイトへの HTTP の要求で確認】．切り替えた後の最初の push（`622b83d`）では，組込みのワークフローは動かず，独自のワークフロー（Publish）だけが動いた．公開中のサイトは，切り替えの前の最後の組み立て（`3efb83c` を組んだもの．ページの中のスタイルシートの URL に付く版の値で確認）のままだった【実験：2026-12-10】．→ §13.4．
 54. **`reference-location: margin` は，HTML の文書の配置を変え，余白の注が重なることがある．** 幅の広い画面（1400 px）では，注が本文の右の余白に置かれ，ページ全体が左に寄る．幅 1000 px では本文の幅が狭くなる（1 行約 43 字が約 35 字になった）．狭い画面（540 px）では，注は参照した段落の直後に挟まる．長い注の近くに次の注があると，余白で 2 つの注が重なった（1400 px）．脚注（既定）では，番号にポインタを重ねると注の内容が浮かんで表示される（`footnotes-hover` の既定は `true`）【実験：Windows 11 の Chrome．2026-12-10】．→ U37．
 55. **`reference-location: margin` を PDF にも効かせると，本サイトの版面では傍注が崩れる．** Quarto は `sidenotes` パッケージで注を余白に置く．本文 41 字を左右中央に置く版面（§9.5.3）では余白が狭く，注が 1 字ずつ縦に並んでページからはみ出し，長い注の一部はページの下端から外れて見えなくなった（LaTeX のログに行のはみ出しが 177 件）．`format: html: reference-location: margin` と HTML だけに指定すると，PDF は脚注のままになる【実験：2026-12-10】．→ U37．
-56. **Quarto は，404 ページ（`404.qmd`）のサイト内のリンクと資源を，サイトの根からの絶対パスで出力する．** 本文のリンクは `/./works/index.html`，スタイルシートとスクリプトは `/site_libs/…` となり，`quarto:offset` は `/` になる．存在しない深い階層の URL（`/works/no-such-work/v9.9/`）に 404 ページを返す試験用のサーバーで，表示とリンクが正しいことを確かめた．404 ページは，検索の索引（`search.json`）とサイトマップに含まれない【実験：2026-12-10】．サイトをドメインの根（`https://cryolite.net/`）で公開する前提で成り立つ．→ §10.4．
+56. **Quarto は，404 ページ（`404.qmd`）のサイト内のリンクと資源を，サイトの根からの絶対パスで出力する．** 本文のリンクは `/./articles/index.html`，スタイルシートとスクリプトは `/site_libs/…` となり，`quarto:offset` は `/` になる．存在しない深い階層の URL（`/articles/no-such-work/v9.9/`）に 404 ページを返す試験用のサーバーで，表示とリンクが正しいことを確かめた．404 ページは，検索の索引（`search.json`）とサイトマップに含まれない【実験：2026-12-10】．サイトをドメインの根（`https://cryolite.net/`）で公開する前提で成り立つ．→ §10.4．
 
 ---
 
@@ -199,19 +199,21 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 
 | 種別 | URL | 想定する内容 | 版管理 | 出力 | 書誌情報と引用欄 |
 | --- | --- | --- | --- | --- | --- |
-| 著作（works） | `/works/<slug>/` | 体系的な方法論（例：『議論の知的効用原則』），科学哲学の論考（例：『商集合実在論』），研究報告と技術文献（麻雀 AI，機械学習） | 版番号と版ごとの固定 URL | HTML＋PDF | 完全（引用欄，Google Scholar 用メタタグ） |
+| 論考（articles） | `/articles/<slug>/` | 体系的な方法論（例：『議論の知的効用原則』），科学哲学の論考（例：『商集合実在論』），研究報告と技術文献（麻雀 AI，機械学習） | 版番号と版ごとの固定 URL | HTML＋PDF | 完全（引用欄，Google Scholar 用メタタグ） |
 | エッセイ（essays） | `/essays/<slug>/` | 一般読者向けのエッセイ | 版番号なし（Git の履歴） | HTML | 簡易（任意） |
 | 研究ノート（notes） | `/notes/<slug>/` | 研究ノート，未完成の着想 | 版番号なし（Git の履歴）．未完成であることを明示する | HTML | 簡易（任意） |
 | プロジェクト（projects） | `/projects/<slug>/` | 研究開発プロジェクトの紹介 | なし | HTML | なし |
 | 固定ページ | `/about/` など | 著者紹介，版と引用の方針など | なし | HTML | なし |
 
-### 5.3 著作の下位区分
+- **論考の種別の名前と URL**（U43．2026-12-11 決定）：学術文献の体裁を取る文献の種別を，日本語では「論考」，ディレクトリと URL では `articles` と呼ぶ．当初は「著作」と `works` だったが，対象の範囲が広すぎる．一方，査読付きの学術論文だけを載せるわけではないので，「論文」や `papers` は仰々しい．「論考」は，サイトの説明文（U38）とライセンス方針（U19）ですでにこの種別を指して使っていた語である．「著作」は，同じページに出る「著作権」「第三者の著作物」とも紛れる．`/works/` の下に公開したものはなかったので，URL を変えても公開済みの URL は壊れない．
 
-著作は 1 つの種別にまとめる．論考，方法論，技術報告の区別は，`citation.type`（CSL の文献種別）と `categories` で表す．たとえば論考は `article`，技術報告は `report`，書籍規模の体系的著作は `book` とする．どの文献種別を使うかは CSL スタイルの選定（U4）と合わせて決める．
+### 5.3 論考の下位区分
+
+論考は 1 つの種別にまとめる．論証を主とするもの，方法論，技術報告などの区別は，`citation.type`（CSL の文献種別）と `categories` で表す．たとえば論証を主とするものは `article`，技術報告は `report`，書籍規模の体系的著作は `book` とする．どの文献種別を使うかは CSL スタイルの選定（U4）と合わせて決める．
 
 ### 5.4 種別の変更と発展
 
-文書種別は文書の同一性の一部として扱い，変更しない．研究ノートが論考に発展した場合は，新しい著作として公開する．元のノートは削除せず，発展先へのリンクを加える．やむを得ず URL を移す場合は `aliases` で旧 URL にリダイレクトページを残す．
+文書種別は文書の同一性の一部として扱い，変更しない．研究ノートが論考に発展した場合は，新しい論考として公開する．元のノートは削除せず，発展先へのリンクを加える．やむを得ず URL を移す場合は `aliases` で旧 URL にリダイレクトページを残す．
 
 ---
 
@@ -229,11 +231,11 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 | URL | 内容 |
 | --- | --- |
 | `https://cryolite.net/` | ホーム（新着一覧，サイト全体の RSS） |
-| `/works/` | 著作の一覧 |
-| `/works/<slug>/` | 著作の最新版（**恒久 URL**） |
-| `/works/<slug>/v<版>/` | 著作の特定の版（**固定 URL**） |
-| `/works/<slug>/v<版>/<slug>-v<版>.pdf` | 特定の版の PDF（固定） |
-| `/versions/` | 版の公開履歴：全著作の版の一覧（フィードなし．U39） |
+| `/articles/` | 論考の一覧 |
+| `/articles/<slug>/` | 論考の最新版（**恒久 URL**） |
+| `/articles/<slug>/v<版>/` | 論考の特定の版（**固定 URL**） |
+| `/articles/<slug>/v<版>/<slug>-v<版>.pdf` | 特定の版の PDF（固定） |
+| `/versions/` | 版の公開履歴：全論考の版の一覧（フィードなし．U39） |
 | `/essays/`，`/essays/<slug>/` | エッセイの一覧と各エッセイ |
 | `/notes/`，`/notes/<slug>/` | 研究ノートの一覧と各ノート |
 | `/projects/`，`/projects/<slug>/` | プロジェクトの一覧と各プロジェクト |
@@ -241,7 +243,7 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 | `/policies/` | 版，引用，ライセンスなどの方針の一覧 |
 | `/policies/license/` | ライセンス方針（§15） |
 | `/policies/versioning/` | 版管理規約（§11） |
-| `/index.xml`，`/works/index.xml`，`/essays/index.xml`，`/notes/index.xml` | RSS |
+| `/index.xml`，`/articles/index.xml`，`/essays/index.xml`，`/notes/index.xml` | RSS |
 | `/404.html` | 404 ページ |
 | `/search.json`，`/sitemap.xml`，`/robots.txt`，`/listings.json`，`/site_libs/` | Quarto が生成する（予約） |
 
@@ -251,17 +253,17 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 - 英語の語またはローマ字で書く（例：`quotient-set-realism`．実際のスラッグは著者が決める）．
 - 公開後は変更しない．
 - 種別をまたいで一意にすることを推奨する．
-- 著作ディレクトリの直下では，`v` に版番号を続けた名前（`v1.0` など）と言語コード（`en` など）を予約する．
+- 論考ディレクトリの直下では，`v` に版番号を続けた名前（`v1.0` など）と言語コード（`en` など）を予約する．
 
 ### 6.4 版の URL と PDF
 
-- 版 `1.2` の固定 URL は `/works/<slug>/v1.2/` とする．
-- PDF は版ごとに置く（例：`/works/<slug>/v1.2/<slug>-v1.2.pdf`）．ダウンロード後も区別できるよう，ファイル名に版を含める．
+- 版 `1.2` の固定 URL は `/articles/<slug>/v1.2/` とする．
+- PDF は版ごとに置く（例：`/articles/<slug>/v1.2/<slug>-v1.2.pdf`）．ダウンロード後も区別できるよう，ファイル名に版を含める．
 - 「常に最新の PDF」を指す固定 URL は設けない．最新版の恒久 URL は HTML ページとし，そこから最新版の PDF にリンクする（T4）．
 
 ### 6.5 正規 URL の表記
 
-Quarto は，サイト内リンクとサイトマップに `…/index.html` 形式の URL を出力する【実験】．`/works/<slug>/` と `/works/<slug>/index.html` は同じ資源を指す．書誌情報（`citation.url`），引用方法の案内，外部への告知では末尾スラッシュ形式を正とする．
+Quarto は，サイト内リンクとサイトマップに `…/index.html` 形式の URL を出力する【実験】．`/articles/<slug>/` と `/articles/<slug>/index.html` は同じ資源を指す．書誌情報（`citation.url`），引用方法の案内，外部への告知では末尾スラッシュ形式を正とする．
 
 ### 6.6 ドメイン
 
@@ -273,7 +275,7 @@ Quarto は，サイト内リンクとサイトマップに `…/index.html` 形�
 
 - サイトの既定言語は日本語（`lang: ja`）とする．英語の文書は front matter に `lang: en` を書く．Quarto は文書単位で UI 文字列と組版規則を切り替える【文書】．
 - Quarto には，言語の切り替えや言語別のナビゲーションを持つ多言語サイトの機能が見当たらない（公式文書で確認できなかった）．このため英語の文書も同じ URL 体系に置く．
-- 同一の著作を翻訳した版の URL は未確定である（U10）．案：原著の著作ディレクトリの直下に言語コードのディレクトリ（`/works/<slug>/en/`）を置き，翻訳には独自の版系列を持たせる．
+- 同一の論考を翻訳した版の URL は未確定である（U10）．案：原著の論考ディレクトリの直下に言語コードのディレクトリ（`/articles/<slug>/en/`）を置き，翻訳には独自の版系列を持たせる．
 
 ---
 
@@ -291,14 +293,14 @@ cryolite.github.io/
 │   ├── index.qmd               # 方針の一覧（実装済み）
 │   ├── license/index.qmd       # ライセンス方針（実装済み）
 │   └── versioning/index.qmd    # 版管理規約（実装済み）
-├── works/
-│   ├── index.qmd               # 著作一覧と RSS（対象は ./*/index.qmd ＝ 各著作の最新版のみ．§3.3 の 47）
-│   ├── _metadata.yml           # 著作の共通設定（出力形式，引用欄，Google Scholar など）
+├── articles/
+│   ├── index.qmd               # 論考一覧と RSS（対象は ./*/index.qmd ＝ 各論考の最新版のみ．§3.3 の 47）
+│   ├── _metadata.yml           # 論考の共通設定（出力形式，引用欄，Google Scholar など）
 │   └── <slug>/
 │       ├── index.qmd           # 最新版の原稿（main 上では常に最新の公開版と一致）
-│       ├── references.bib      # この著作の参考文献データ（BibTeX 形式．§9.4.4）
+│       ├── references.bib      # この論考の参考文献データ（BibTeX 形式．§9.4.4）
 │       ├── chicago-author-date-cryolite.csl  # 標準の CSL（改変版）の複製（§9.4.3）
-│       ├── figures/            # この著作の図
+│       ├── figures/            # この論考の図
 │       └── v<版>/              # 版スナップショット（凍結領域）
 │           ├── _metadata.yml   # 付帯設定（検索からの除外，版の告知）
 │           ├── index.qmd       # 公開時点の原稿の完全な複製
@@ -323,7 +325,7 @@ cryolite.github.io/
 │   │   └── derived/<スタイルとロケールのコミット ID>/chicago-author-date-cryolite.csl  # 改変版（生成物．§9.4.6）
 │   └── images/                 # サイト共通の画像（SNS 用の既定画像など）
 ├── _templates/                 # template partial，原稿テンプレート，Lua フィルタ
-│   ├── manuscripts/            # 原稿テンプレート（work，essay，note．実装済み）
+│   ├── manuscripts/            # 原稿テンプレート（article，essay，note．実装済み）
 │   ├── html/title-metadata.html  # 表題部の版番号，固定 URL，版の告知（実装済み．§11.8）
 │   ├── html/theorem-cjk.lua    # 定理の本文の和文を <span class="cjk"> で囲む Lua フィルタ（実装済み．§9.5.4）
 │   └── latex/
@@ -351,8 +353,8 @@ cryolite.github.io/
 
 ### 7.1 配置の規則
 
-1. **文書ディレクトリの自己完結**：本文の内容に影響する入力（原稿，図，文献データ，数式マクロ）は，すべてその文書のディレクトリ内に置く．サイト共通の入力は表示層（テーマ，テンプレート，UI 文字列）に限る．著作では，CSL も標準の CSL の複製を著作のディレクトリに置く（§9.4.3）．これは版スナップショットの完全性のための規則である（§11.4）．
-2. **文書間リンク**：他の文書へのリンクは，`/works/<slug>/index.qmd` のように `/` で始まるパスで書く．Quarto が深さに応じた相対リンクに変換するため，版スナップショットに複製してもリンクが壊れない【実験】．
+1. **文書ディレクトリの自己完結**：本文の内容に影響する入力（原稿，図，文献データ，数式マクロ）は，すべてその文書のディレクトリ内に置く．サイト共通の入力は表示層（テーマ，テンプレート，UI 文字列）に限る．論考では，CSL も標準の CSL の複製を論考のディレクトリに置く（§9.4.3）．これは版スナップショットの完全性のための規則である（§11.4）．
+2. **文書間リンク**：他の文書へのリンクは，`/articles/<slug>/index.qmd` のように `/` で始まるパスで書く．Quarto が深さに応じた相対リンクに変換するため，版スナップショットに複製してもリンクが壊れない【実験】．
 3. **生成物をコミットしない**：`_site/` と `.quarto/` はコミットしない．例外は版の PDF（固定成果物）と `_freeze/`（Quarto の推奨）だけである．
 
 ---
@@ -378,7 +380,7 @@ cryolite.github.io/
 
 - 種別ごとの共通設定は，そのディレクトリの `_metadata.yml` に置く．原稿の front matter には文書固有の情報だけを書く．
 
-### 8.2 著作の front matter
+### 8.2 論考の front matter
 
 ```yaml
 ---
@@ -395,8 +397,8 @@ description: "<SNS と一覧に表示する短い説明>"
 keywords: ["<語>", "<語>"]
 categories: ["<主題>"]
 bibliography: references.bib
-csl: chicago-author-date-cryolite.csl  # 著作のディレクトリに置いた標準の CSL の複製（§9.4.3）
-license:                           # 著作では明記する（§15.5）．単一の値で書き，配列にしない
+csl: chicago-author-date-cryolite.csl  # 論考のディレクトリに置いた標準の CSL の複製（§9.4.3）
+license:                           # 論考では明記する（§15.5）．単一の値で書き，配列にしない
   text: "特記のない限り，本文と自作の図表等は CC BY 4.0，文中のオリジナルのサンプルコードは MIT License の下で提供する．第三者の著作物を除く．"
   url: "https://cryolite.net/policies/license/"
 copyright: "© 2027 Cryolite"       # 初版の公開年と著者名
@@ -404,29 +406,29 @@ citation:
   type: article                    # CSL の文献種別（article / report / book など）
   version: "1.1"                   # 版番号の正本
   issued: 2027-03-01               # この版の公開日（date-modified と同じ値）
-  url: https://cryolite.net/works/<slug>/v1.1/
-  pdf-url: https://cryolite.net/works/<slug>/v1.1/<slug>-v1.1.pdf
+  url: https://cryolite.net/articles/<slug>/v1.1/
+  pdf-url: https://cryolite.net/articles/<slug>/v1.1/<slug>-v1.1.pdf
 format:
   html:
     other-links:
       - text: "PDF（第 1.1 版）"
         icon: file-pdf
-        href: /works/<slug>/v1.1/<slug>-v1.1.pdf
+        href: /articles/<slug>/v1.1/<slug>-v1.1.pdf
 ---
 ```
 
 | キー | 必須 | 意味と規則 |
 | --- | --- | --- |
 | `title`，`subtitle` | `title` は必須 | 題名，副題 |
-| `author` | 必須 | `name.literal: Cryolite`．共著者は `name.family` と `name.given`（日本語名の共著者は `name.literal` も書く．§8.1．U31）．Cryolite には所属（`affiliations`）と ORCID（`orcid`）を書かない（U1）．著作では共通設定に頼らず，原稿の front matter に書く（版スナップショットの自己完結性のため） |
+| `author` | 必須 | `name.literal: Cryolite`．共著者は `name.family` と `name.given`（日本語名の共著者は `name.literal` も書く．§8.1．U31）．Cryolite には所属（`affiliations`）と ORCID（`orcid`）を書かない（U1）．論考では共通設定に頼らず，原稿の front matter に書く（版スナップショットの自己完結性のため） |
 | `date` | 必須 | 初版の公開日．以後変更しない |
 | `date-modified` | 必須 | この版の公開日 |
 | `abstract` | 必須 | 要旨 |
 | `description` | 必須 | SNS と一覧に表示する短い説明．書かないとサイト全体の説明で代用される【実験】 |
 | `keywords`，`categories` | `categories` は必須 | キーワード，主題 |
 | `lang` | 任意 | 既定は `ja`．英語の文書は `en` |
-| `bibliography` | 引用する場合 | 著作ディレクトリ内の `references.bib`（相対パス．検査 V9） |
-| `csl` | 必須 | 著作ディレクトリに置いた標準の CSL の複製のファイル名（相対パス．検査 V9） |
+| `bibliography` | 引用する場合 | 論考ディレクトリ内の `references.bib`（相対パス．検査 V9） |
+| `csl` | 必須 | 論考ディレクトリに置いた標準の CSL の複製のファイル名（相対パス．検査 V9） |
 | `citation.type` | 必須 | CSL の文献種別 |
 | `citation.version` | 必須 | 版番号の正本．CSL の `version` として引用欄と BibTeX に出力される（§3.3） |
 | `citation.issued` | 必須 | この版の公開日 |
@@ -439,7 +441,7 @@ format:
 
 最新版の原稿でも，`citation.url` はその版の固定 URL を指す．引用は版を特定して行うべきだからである．同じ値が複数の箇所に現れる（`citation.version` と URL 中の版番号，`date-modified` と `citation.issued`）．これらが一致しているかどうかは検査で確認する（§11.5 の I5）．
 
-### 8.3 著作の共通設定（`works/_metadata.yml`）の概略
+### 8.3 論考の共通設定（`articles/_metadata.yml`）の概略
 
 ```yaml
 # 概略．現在のファイルには，以下のすべてを実装してある（2026-12-10）．
@@ -456,24 +458,24 @@ format:
     include-in-header: ../_templates/latex/preamble.tex
     template-partials: [../_templates/latex/after-body.tex]
 format-links: false         # 再生成される PDF へのリンクを出さず，other-links で固定 PDF を示す
-google-scholar: true        # 著作一覧のページ（works/index.qmd）では false にする
+google-scholar: true        # 論考一覧のページ（articles/index.qmd）では false にする
 number-sections: true
 ```
 
 ### 8.4 エッセイ，研究ノート，プロジェクト
 
 - front matter は `title`，`author`，`date`，`date-modified`，`description`，`categories`，任意の `image` とする．
-- `author` は，著作と同じく各原稿の front matter に書く（U40．2026-12-10 決定）．種別の `_metadata.yml` で与えると，一覧ページにも「著者」欄が出て，消せないためである（§3.3 の 49）．原稿テンプレートに `name.literal: Cryolite` を書いてある．
+- `author` は，論考と同じく各原稿の front matter に書く（U40．2026-12-10 決定）．種別の `_metadata.yml` で与えると，一覧ページにも「著者」欄が出て，消せないためである（§3.3 の 49）．原稿テンプレートに `name.literal: Cryolite` を書いてある．
 - `license` と `copyright` は `_quarto.yml` の既定値に従う．異なるライセンスを適用する場合だけ front matter に書く（§15.7）．
 - 研究ノートには，状態（着想，検討中など）を表示しない．全ノートの表題部に，「未完成の着想や検討の記録であり，予告なく改訂される」旨の共通の告知を付ける（U13．2026-12-10 決定）．
   - 告知は，HTML の表題部の部品（`_templates/html/title-metadata.html`）で出す．`notes/_metadata.yml` が `cryolite.note: true` とこの部品を指定する．一覧ページ（`notes/index.qmd`）では `cryolite.note: false` として打ち消す【実験】．
   - 文言は `_language.yml` の `cryolite-note-notice` で与える．与えていない言語では告知を表示しない【実験】．文言は，AI の文案から著者が選んだ（U41．2026-12-10）．日本語は「この研究ノートは，未完成の着想や検討の記録であり，予告なく改訂される．版番号を持たないので，過去の時点の内容は，GitHub 上の原稿の変更履歴で確かめられる．」，英語は「This research note records unfinished ideas and work in progress, and may be revised without notice. It has no version number; earlier states can be found in the change history of its source on GitHub.」である．後半は，次の項目（特定の時点の参照はコミットの固定リンクで代える）に対応する．
   - 当初の案の `include-before-body` は，一覧ページにも継承されて打ち消せず，文言を言語ごとに切り替えられないので，使わない．
-- これらの種別の特定時点を参照する必要がある場合は，GitHub 上の原稿のコミット固定リンクで代替する．固定 URL と引用の厳密性が必要な文章は，著作として公開する．
+- これらの種別の特定時点を参照する必要がある場合は，GitHub 上の原稿のコミット固定リンクで代替する．固定 URL と引用の厳密性が必要な文章は，論考として公開する．
 
 ### 8.5 サイト共通設定（`_quarto.yml`）の主な項目
 
-- `project.type: website`，`project.resources: ["works/*/v*/*.pdf"]`
+- `project.type: website`，`project.resources: ["articles/*/v*/*.pdf"]`
 - `quarto-required: "1.11.9"`（ローカルと CI の両方で Quarto の版を強制する）
 - `lang: ja`
 - `website`：`title`，`site-url: https://cryolite.net`，`description`，`navbar`，`search`，`open-graph: true`，`twitter-card: true`，`image`（SNS 用の既定画像），`repo-url` と `repo-actions: [source]`（各ページから GitHub 上の原稿を参照できるようにする），`page-footer`（ライセンス表示）
@@ -483,7 +485,7 @@ number-sections: true
 
 現在の `_quarto.yml` には，`project.type`，`project.resources`，`quarto-required`，`lang`，`date-format`（`iso`．§8.1），`csl`，`link-citations`，`license`，`copyright`，`website.site-url`，`website.repo-url`，`website.repo-actions`，`website.open-graph`，`website.twitter-card`，`website.search`（ナビゲーションバーに置く），`website.navbar`，`website.page-footer`，`format.html.theme`（Quarto の既定の Bootstrap テーマ `default` に `assets/styles.scss` を重ねる），`filters`（Quarto の処理の後に `_templates/html/theorem-cjk.lua` を実行する．§9.5.4），`crossref.sec-prefix` と `crossref.eq-prefix`（空にする．§9.3），`crossref.title-delim`（空にする．§9.5.3）を実装してある（段階 2 の途中．2026-12-10）．`website.title`（「Cryolite’s Miscellany」．アポストロフィは U+2019）と `website.description`（「学術文献に近い体裁の論考と，寝転んで読めるエッセイとが同居する，Cryolite の雑録．」）も実装した（U38．2026-12-10 決定）．`website.image` は当面は置かない（U42）．
 
-- ナビゲーションバー：左に「著作」「エッセイ」「研究ノート」「プロジェクト」「著者について」「方針」，右にサイト全体の RSS，GitHub のリポジトリ，検索を置く．
+- ナビゲーションバー：左に「論考」「エッセイ」「研究ノート」「プロジェクト」「著者について」「方針」，右にサイト全体の RSS，GitHub のリポジトリ，検索を置く．
 - 各ページの末尾に，GitHub 上の原稿へのリンク（「ソースコード」．Quarto の既定の語．U6 の調査の 69 語に含まれる）が出る．
 
 ---
@@ -515,7 +517,7 @@ number-sections: true
 ### 9.2 定理，定義，証明，相互参照
 
 - Quarto 標準の定理型（thm，lem，cor，prp，cnj，def，exm，exr，sol，rem，alg）と `.proof` を使う【文書】．`lang: ja` では HTML と PDF の両方で「定理」「定義」「証明」などの日本語の見出しになる【実験】．
-- 節を参照するには `number-sections: true` が必要である【文書】．著作の共通設定で有効にする．
+- 節を参照するには `number-sections: true` が必要である【文書】．論考の共通設定で有効にする．
 - 定理などの番号は，HTML 版と PDF 版で同じ通し番号（「定理 1」「定理 2」）とする（U32．2026-12-10 決定）．Quarto は LaTeX で定理などを節ごとの番号で宣言するので（§3.3 の 38），プリアンブルで文書の開始時に各定理型の番号を節から切り離す（`\counterwithout`）．図，表，式の番号は，もともと両方で一致する【実験】．
 - 独自の定理型（例：「原則」）は，標準機能では定理と同等には作れない．独自の相互参照型が `kind: float` に限られるためである【文書】．そこで，その文書で使わない標準の定理型の名前を，文書ごとに `language` で変える（U33．2026-12-10 決定．P4 の比較の結果）．見出しと参照は「原則 1」となり，定理と同じ体裁になる【実験】．
   - 本文を定理と同じ字形（plain 様式．欧文は斜体）にするなら予想（`cnj`）を，定義と同じ正体（definition 様式）にするなら演習（`exr`）を借りる．
@@ -535,8 +537,8 @@ number-sections: true
   | 用途 | Quarto の既定 | 本サイト | 設定 |
   | --- | --- | --- | --- |
   | 表題部と一覧の著者欄 | 作者 | 著者 | `title-block-author-single`，`-plural`，`listing-page-field-author` |
-  | 公開日の欄 | 公開 | 公開日（著作では「初版公開日」） | `title-block-published`（著作は `works/_metadata.yml`．§11.8） |
-  | 更新日の欄 | 更新日 | 更新日（著作では「この版の公開日」） | `title-block-modified`（同上） |
+  | 公開日の欄 | 公開 | 公開日（論考では「初版公開日」） | `title-block-published`（論考は `articles/_metadata.yml`．§11.8） |
+  | 更新日の欄 | 更新日 | 更新日（論考では「この版の公開日」） | `title-block-modified`（同上） |
   | 演習（Exercise） | 練習 | 演習 | `crossref-exr-title` |
   | 注（Remark） | 注釈 | 注 | `environment-remark-title` |
   | 注記のコールアウト | ノート | 注記 | `callout-note-title` |
@@ -556,7 +558,7 @@ number-sections: true
 - 式の参照にも，語と括弧が自動では付かない（§9.2）．`式 ([@eq-gauss])` と書く．出力は「式 (1)」で，番号の部分が式へのリンクになる．英語の文書では `Equation ([@eq-gauss])` と書く【実験】．
 - 相互参照と引用は角括弧の形式で書く（例：`[@thm-quotient]を参照`，`[@smith2020, p. 3]`）．`@thm-quotientを参照` のように日本語を空白なしで続けると，日本語の部分まで参照キーとして読まれ，参照が解決されない【実験】．
 - 叙述形式の引用を日本語の文に空白なしで続けるときは，キーを波括弧で囲む（例：`@{shiken2020}は`．出力は「試験 (2020年)は」）【実験】．
-- 数式マクロは各著作の原稿の中で定義する（自己完結性のため）．Pandoc は Markdown 中の LaTeX マクロ定義を展開してから各形式に出力する．
+- 数式マクロは各論考の原稿の中で定義する（自己完結性のため）．Pandoc は Markdown 中の LaTeX マクロ定義を展開してから各形式に出力する．
 - 他の文書へのリンクは `/` で始まるパスで書く（§7.1）．
 
 ### 9.4 文献引用（2026-12-10 決定）
@@ -571,16 +573,16 @@ number-sections: true
 | 文献本文と UI の言語と，引用・参考文献の表記規約とを区別する．日本語の文献でも，引用と参考文献は Chicago 方式の英語の表記規約で整形する．引用対象の文献の著者名と表題は原語の表記を保つ | ロケールだけを改変した CSL（§9.4.6）．文書の `lang: ja` は保ち，日本語の UI，日本語の組版，アクセシビリティは損なわない |
 | CSL ファイルをリポジトリ内に置いて Git で版管理する．取得元の URL とコミット ID を記録し，ビルドのたびに最新版を取得する方式は採らない | `assets/csl/upstream/` に配置する．記録は §9.4.2 と `REUSE.toml` |
 | CSL ファイルの著作権表示とライセンスを維持し，本リポジトリの MIT と CC BY 4.0 の対象から除外する | `REUSE.toml` で CC BY-SA 3.0 と宣言し，`LICENSES/CC-BY-SA-3.0.txt` を置く．CSL Project が求める帰属表示を方針ページに置く（§15.8） |
-| 書誌データの標準形式は BibTeX とする | 著作ごとの `references.bib`（§9.4.4） |
+| 書誌データの標準形式は BibTeX とする | 論考ごとの `references.bib`（§9.4.4） |
 | 本文中の引用には Pandoc 標準の引用構文を用いる | §9.3，原稿テンプレートの注記 |
 | HTML 版と PDF 版の双方で Pandoc の citeproc を使い，引用スタイルを統一する | HTML も PDF（LaTeX）も，Quarto の既定で citeproc を使う（§9.5.7） |
 | HTML 版では本文中の引用から参考文献へのリンクを有効にする | `_quarto.yml` の `link-citations: true`．PDF 版でも文書内のリンクになる【実験】 |
 | 日本語文献と英語文献の混在に対応し，著者名と表題は原語表記を維持する | `langid` と表記の規則（§9.4.4）．検証は §9.4.5 |
 | ページ番号を指定した引用，複数文献の引用，同一著者・同一年の文献の識別に対応する | Pandoc の引用構文と CSL の機能（§9.4.5 で確認） |
 | 多様な書誌情報（論文，書籍，翻訳書，プレプリント，技術規格，ソフトウェア，データセット，Web 上の資料など）を扱う | 種類ごとの書き方（§9.4.4） |
-| 文献単位で CSL を上書きできる | 著作ごとの `csl`（§9.4.3） |
+| 文献単位で CSL を上書きできる | 論考ごとの `csl`（§9.4.3） |
 | 独自の CSL の開発や標準 CSL の改変は，具体的な必要性が認められない限り行わない | 改変はロケールに関するものに限り，その必要性と内容を記録する（§9.4.6）．CLAUDE.md．検査 V9〜V11 |
-| CSL の更新によって，公開済みの旧版の参考文献表記が意図せず変更されないようにする | 著作ごとの CSL の複製と版スナップショット（§9.4.3），検査 V9〜V11 |
+| CSL の更新によって，公開済みの旧版の参考文献表記が意図せず変更されないようにする | 論考ごとの CSL の複製と版スナップショット（§9.4.3），検査 V9〜V11 |
 
 #### 9.4.2 上流のファイル
 
@@ -603,18 +605,18 @@ number-sections: true
 #### 9.4.3 CSL の固定と上書き
 
 - **標準の CSL**：§9.4.6 の改変版 `assets/csl/derived/1aaf551f864d-938c09c164a6/chicago-author-date-cryolite.csl` を標準とする．英語の文書での出力は，上流のスタイルと同じである（§9.4.5）．
-- **著作**：著作のディレクトリに標準の CSL の複製を置き，front matter で `csl: chicago-author-date-cryolite.csl` と指定する．
+- **論考**：論考のディレクトリに標準の CSL の複製を置き，front matter で `csl: chicago-author-date-cryolite.csl` と指定する．
   - 版スナップショットには，この複製もそのまま複製される．そのため，CSL を更新しても公開済みの版の参考文献表記は変わらない．
   - 複製が `assets/csl/` のいずれかのファイルと一致することは，検査 V9 で確かめる．
   - Git は同じ内容のファイルを 1 つのオブジェクトとして保存するので，複製によってリポジトリの容量はほとんど増えない．
-- **`/` 始まりのパスは使えない**：`csl` に `/` 始まりのパスを書くと，Quarto はプロジェクトのルートからのパスとして解決せず，ファイルシステムの絶対パスとして Pandoc に渡す．その結果，レンダリングが失敗する【実験】．また相対パスで共有のファイルを指すと，深さの異なる版スナップショットではパスが合わなくなる．このため著作ごとに複製を置く方式を採った（T19）．
+- **`/` 始まりのパスは使えない**：`csl` に `/` 始まりのパスを書くと，Quarto はプロジェクトのルートからのパスとして解決せず，ファイルシステムの絶対パスとして Pandoc に渡す．その結果，レンダリングが失敗する【実験】．また相対パスで共有のファイルを指すと，深さの異なる版スナップショットではパスが合わなくなる．このため論考ごとに複製を置く方式を採った（T19）．
 - **エッセイ，研究ノートなど**：`_quarto.yml` の `csl`（共有の標準の CSL）に従う．これらは版を持たないので，既定値の更新に追随してよい．
-- **文献単位の上書き**：投稿先が別の引用スタイルを求める場合は，CSL Project の配布する CSL を §9.4.2 と同じ手順で `assets/csl/upstream/` に加える．日本語の文書で使う場合は，§9.4.6 と同じ手順を `scripts/build-csl.ts` に加えて改変版を生成する．その複製を著作のディレクトリに置き，`csl` でそのファイル名を指定する．
-- **CSL の更新**：新しいコミットのファイルを新しいディレクトリに加え，改変版も新しいディレクトリに生成する．`_quarto.yml` の既定値と原稿テンプレートの説明を切り替える．公開済みの著作の CSL は差し替えない．差し替える場合は，新しい版として公開する．
+- **文献単位の上書き**：投稿先が別の引用スタイルを求める場合は，CSL Project の配布する CSL を §9.4.2 と同じ手順で `assets/csl/upstream/` に加える．日本語の文書で使う場合は，§9.4.6 と同じ手順を `scripts/build-csl.ts` に加えて改変版を生成する．その複製を論考のディレクトリに置き，`csl` でそのファイル名を指定する．
+- **CSL の更新**：新しいコミットのファイルを新しいディレクトリに加え，改変版も新しいディレクトリに生成する．`_quarto.yml` の既定値と原稿テンプレートの説明を切り替える．公開済みの論考の CSL は差し替えない．差し替える場合は，新しい版として公開する．
 
 #### 9.4.4 書誌データ（BibTeX）の書き方
 
-- ファイルは各著作のディレクトリの `references.bib` とする（T9）．
+- ファイルは各論考のディレクトリの `references.bib` とする（T9）．
 - 拡張子 `.bib` のファイルは，Pandoc が BibLaTeX の方言として読む．そのため，BibTeX の構文で，BibLaTeX のフィールド名（`journaltitle`，`date`，`langid`，`translator`，`origdate` など）を使える．
 - 著者名と表題は，原則として原語の表記のまま書く．
   - 人名は `{姓, 名}` と書く．日本語の人名も同じで，参考文献表では「試験太郎」のように姓名の間に空白を入れずに出力される【実験】．
@@ -622,8 +624,8 @@ number-sections: true
 - 言語を `langid` で示す（`english`，`japanese` など）．
   - 英語の表題は title case で書き，大文字を保つ語は `{…}` で囲む（例：`{DNA}`）【実験】．
   - 英語の文書では，`langid` のない文献の表題が title case に変換される【実験】．英語以外の欧文の表題が変換されないよう，`langid` を必ず付ける．
-- 版（`edition`）は数字で書く（例：`2`）．日本語の著作でも「2nd ed.」と出力される【実験】．
-- 種類ごとの書き方は次のとおりで，Chicago 方式として妥当な表記になることを確かめた【実験】．雛形は `_templates/manuscripts/work/references.bib` に置いた．
+- 版（`edition`）は数字で書く（例：`2`）．日本語の文献でも「2nd ed.」と出力される【実験】．
+- 種類ごとの書き方は次のとおりで，Chicago 方式として妥当な表記になることを確かめた【実験】．雛形は `_templates/manuscripts/article/references.bib` に置いた．
 
 | 種類 | エントリ型と主なフィールド | 備考 |
 | --- | --- | --- |
@@ -747,7 +749,7 @@ Pandoc のマニュアルには，`lang` と別に引用のロケールを指定
 | ライセンス | CC BY-SA 3.0（元のスタイルとロケールの条件を継承する）．`REUSE.toml` で，スタイルの著者，ロケールの翻訳者，Cryolite（改変）を著作権表示に挙げた |
 | 改変の理由 | 文書の言語と，引用・参考文献の表記規約とを区別するという方針（§9.4.1）を，標準機能では実現できないため |
 
-- 改変版は手で編集しない．改変の内容を変える場合は，具体的な必要性を示して著者の判断を得たうえで，新しい手順と新しい出力先を追加する．公開済みの著作が使っている改変版は，変更も削除もしない（検査 V10）．
+- 改変版は手で編集しない．改変の内容を変える場合は，具体的な必要性を示して著者の判断を得たうえで，新しい手順と新しい出力先を追加する．公開済みの論考が使っている改変版は，変更も削除もしない（検査 V10）．
 - 改変版のディレクトリの名前は，入力にしたスタイルとロケールのコミット ID の先頭 12 文字である．
 
 #### 9.4.7 参考文献の並び順とリンク（2026-12-10 決定）
@@ -781,7 +783,7 @@ Pandoc のマニュアルには，`lang` と別に引用のロケールを指定
 
 **一貫性とリンクの検証**【実験】：
 
-- **並び順**：試験用の著作（日本語の原稿，19 件）で，HTML 版と PDF 版の参考文献表の並び順が一致した．上の例のデータでも，日本語と英語のそれぞれの原稿で一致した．HTML 版と PDF 版は同じ citeproc の出力から作られるので，並び順は一致する．
+- **並び順**：試験用の論考（日本語の原稿，19 件）で，HTML 版と PDF 版の参考文献表の並び順が一致した．上の例のデータでも，日本語と英語のそれぞれの原稿で一致した．HTML 版と PDF 版は同じ citeproc の出力から作られるので，並び順は一致する．
 - **HTML 版のリンク**：本文中の引用 24 件（参照 28 件）のすべてが，参考文献表の項目にリンクした．
 - **PDF 版のリンク**：LuaLaTeX の PDF で，本文中の引用 28 件がすべて文書内リンクになり，参照先（`cite.ref-…`．19 種）はすべて PDF 内に存在した（§9.5.7）．
 - **叙述形式の引用**：「Doe and Roe (2015, 3)」のように，リンクになるのは年と頁の部分だけで，著者名は含まれない．これは Pandoc の標準の出力であり，独自の後処理で広げることはしない．
@@ -846,7 +848,7 @@ PDF 版は LuaLaTeX で生成する．和文組版には LuaTeX-ja を，書体�
 
 | ファイル | 役割 |
 | --- | --- |
-| `works/_metadata.yml` の `format.pdf` | 共通の PDF 設定：`pdf-engine: lualatex`，`documentclass: jlreq`，`classoption: [paper=a4, fontsize=11pt]`，`indent: true`，`callout-icon: false`，`latex-auto-install: false`，`include-in-header`，`template-partials` |
+| `articles/_metadata.yml` の `format.pdf` | 共通の PDF 設定：`pdf-engine: lualatex`，`documentclass: jlreq`，`classoption: [paper=a4, fontsize=11pt]`，`indent: true`，`callout-icon: false`，`latex-auto-install: false`，`include-in-header`，`template-partials` |
 | `_templates/latex/preamble.tex` | フォント，等幅の和文の字送り，版面，厳格さ，強調と定理の本文，数式，URL の補助 |
 | `_templates/latex/after-body.tex` | 奥付（§11.8，§15.5） |
 | `_templates/latex/ja-punct.lua` | 和文に接する「…」「—」を和文の書体で組ませる Lua フィルタ（U27．HTML 版も．U5） |
@@ -954,7 +956,7 @@ PDF 版は LuaLaTeX で生成する．和文組版には LuaTeX-ja を，書体�
 - 見出しのある表（図表の見出しの区切り）
 - 奥付（記号を含む URL）
 
-`scripts/test-typesetting.sh` は，リポジトリの複製の `works/` にこの文献を置き，著作の共通設定で PDF と HTML を生成して，次を検査する．
+`scripts/test-typesetting.sh` は，リポジトリの複製の `articles/` にこの文献を置き，論考の共通設定で PDF と HTML を生成して，次を検査する．
 
 1. LaTeX のログ：グリフの欠落，フォントの代替，フォントの警告，エラーがないこと．
 2. `pdffonts`：すべてのフォントが埋め込まれていること，指定外のフォントがないこと，指定した 17 のフォントファイルがすべて使われていること．
@@ -999,7 +1001,7 @@ PDF 版は LuaLaTeX で生成する．和文組版には LuaTeX-ja を，書体�
 - 表題部：著者，公開日（初版），更新日（この版），版番号，この版の固定 URL を表示する．Quarto 標準の表題部は版番号を表示しないので，`title-metadata.html` の template partial で追加した（§11.8）【実験】．
 - 引用欄：Quarto の citation 機能により，付録に整形済みの引用（「引用方法」）と BibTeX が出力される【文書】【実験】．
 - メタタグ：Google Scholar 用の `citation_*` メタタグを出力する【文書】【実験】．
-- 改訂履歴：各著作の原稿の末尾に付録の節 `## 改訂履歴 {.appendix}` を置き，版，公開日，固定 URL，変更の概要を記す．版スナップショットには，その版までの履歴が残る．
+- 改訂履歴：各論考の原稿の末尾に付録の節 `## 改訂履歴 {.appendix}` を置き，版，公開日，固定 URL，変更の概要を記す．版スナップショットには，その版までの履歴が残る．
 - ライセンスと著作権：HTML 版では付録の「ライセンス」欄と「著作権」欄に，PDF 版では文書の末尾に表示する（§15.5）．
 
 ---
@@ -1008,16 +1010,16 @@ PDF 版は LuaLaTeX で生成する．和文組版には LuaTeX-ja を，書体�
 
 ### 10.1 一覧と RSS
 
-- 種別ごとに一覧ページ（Quarto の listing）を置く（実装済み）．一覧の対象は `./*/index.qmd`（そのディレクトリの直下の文書）とする．著作一覧では，このパターンは各著作の最新版だけに一致し，版スナップショット（`./*/v*/index.qmd`）には一致しない【実験】．`./` を付けない `*/index.qmd` は，どの深さにも一致し，版スナップショットも一覧に載る（§3.3 の 47．2026-12-10 に訂正）．
+- 種別ごとに一覧ページ（Quarto の listing）を置く（実装済み）．一覧の対象は `./*/index.qmd`（そのディレクトリの直下の文書）とする．論考一覧では，このパターンは各論考の最新版だけに一致し，版スナップショット（`./*/v*/index.qmd`）には一致しない【実験】．`./` を付けない `*/index.qmd` は，どの深さにも一致し，版スナップショットも一覧に載る（§3.3 の 47．2026-12-10 に訂正）．
 - 一覧の並び順は，公開日（`date`）の新しい順とする（Quarto の既定）．一覧の欄も Quarto の既定とする．
 - 方針の一覧（`/policies/`）は，題名と説明の表とする．
 - 一覧ページ（ホーム，種別ごとの一覧，方針の一覧，版の公開履歴）には，付録の「ライセンス」欄と「著作権」欄を出さない（`appendix-style: none`．U20．2026-12-10 決定）．全ページのフッターにライセンスの表示があるためである．404 ページも同じとする．
 - RSS は listing の `feed` で生成する．ホームのフィードはサイト全体の新着とし，種別ごとのフィードも置く．
 - 新しい版の公開は RSS で通知されにくい．最新版の URL が変わらないためである．
-- 版の公開履歴として，版スナップショットを対象とする一覧（`contents: "works/*/v*/index.qmd"`，`sort: "date-modified desc"`）を置く．フィードは置かない（U35．2026-12-10 決定）．Quarto のフィードの項目の日付は `date`（初版の公開日）から作られるので，版の公開履歴のフィードでは新しい版が古い日付の項目になり，読者に誤った情報を示すためである（§3.3 の 41．P6）．
-  - 同じ著作の版は同じ題名なので，版番号を欄として示す．表形式の一覧（`type: table`）は `citation.version` のような入れ子の項目も欄にでき，`field-display-names` で欄の名前を変えられる【実験】．独自のテンプレートは要らない．
-  - フィードを持つページ（著作一覧，ホーム）には置けない．フィードはページ内のすべての一覧の項目を含むので，版スナップショットがフィードに入る（§3.3 の 48）．`works/` の下にも置けない（著作のスラッグの名前空間と重なり，版の検査が著作として扱う）．
-  - `/versions/`（`versions/index.qmd`）に置き，表で「公開日」（`date-modified`），「題名」，「版」（`citation.version`）を示す（U39．2026-12-10 決定．実装済み）．ナビゲーションバーには加えず，著作一覧のページからリンクする．
+- 版の公開履歴として，版スナップショットを対象とする一覧（`contents: "articles/*/v*/index.qmd"`，`sort: "date-modified desc"`）を置く．フィードは置かない（U35．2026-12-10 決定）．Quarto のフィードの項目の日付は `date`（初版の公開日）から作られるので，版の公開履歴のフィードでは新しい版が古い日付の項目になり，読者に誤った情報を示すためである（§3.3 の 41．P6）．
+  - 同じ論考の版は同じ題名なので，版番号を欄として示す．表形式の一覧（`type: table`）は `citation.version` のような入れ子の項目も欄にでき，`field-display-names` で欄の名前を変えられる【実験】．独自のテンプレートは要らない．
+  - フィードを持つページ（論考一覧，ホーム）には置けない．フィードはページ内のすべての一覧の項目を含むので，版スナップショットがフィードに入る（§3.3 の 48）．`articles/` の下にも置けない（論考のスラッグの名前空間と重なり，版の検査が論考として扱う）．
+  - `/versions/`（`versions/index.qmd`）に置き，表で「公開日」（`date-modified`），「題名」，「版」（`citation.version`）を示す（U39．2026-12-10 決定．実装済み）．ナビゲーションバーには加えず，論考一覧のページからリンクする．
   - 新しい版の公開を知らせる必要が生じたら，告知のページ（その日付で書く通常のページ）を一覧とフィードに載せる方法を検討する．
 
 ### 10.2 サイト内検索
@@ -1033,7 +1035,7 @@ PDF 版は LuaLaTeX で生成する．和文組版には LuaTeX-ja を，書体�
 
 ### 10.4 その他
 
-- `404.qmd` で 404 ページを作る【文書】（実装済み．2026-12-10）．本文は，AI の文案から著者が選んだもの（U41）である．存在しない URL を開いた読者に，版管理規約，著作一覧，版の公開履歴，各種別の一覧，検索を案内し，英語の一文を添える（`lang="en"` を付ける）．リンクは深い階層の URL でも壊れない（§3.3 の 56）．
+- `404.qmd` で 404 ページを作る【文書】（実装済み．2026-12-10）．本文は，AI の文案から著者が選んだもの（U41）である．存在しない URL を開いた読者に，版管理規約，論考一覧，版の公開履歴，各種別の一覧，検索を案内し，英語の一文を添える（`lang="en"` を付ける）．リンクは深い階層の URL でも壊れない（§3.3 の 56）．
 - `site-url` を設定すると，`sitemap.xml` と，`Sitemap` 行だけを含む `robots.txt` が自動で生成される【実験】．独自の `robots.txt` は置かず，この自動で生成されるものを使う．AI の学習用を含むすべてのクローラーを許す（U8．2026-12-10 決定）．本文を CC BY 4.0 で提供しているためである．
 - 各ページに GitHub 上の原稿へのリンクを付ける（`repo-actions: [source]`）．原稿と変更履歴を公開して透明性を確保するためである．
 - アクセス解析とコメント欄は設けない（U7．2026-12-10 決定）．
@@ -1044,8 +1046,8 @@ PDF 版は LuaLaTeX で生成する．和文組版には LuaTeX-ja を，書体�
 
 ### 11.1 方針
 
-1. 版管理の対象は著作である．他の種別は版番号を持たない（§8.4）．
-2. main ブランチは常に公開状態を表す．著作の本文を変更したら，必ず新しい版として公開する．
+1. 版管理の対象は論考である．他の種別は版番号を持たない（§8.4）．
+2. main ブランチは常に公開状態を表す．論考の本文を変更したら，必ず新しい版として公開する．
 3. 公開済みの版は変更しない．
 4. 版番号の体系（§11.2）と運用規約（§11.3）は，2026-12-10 に著者が定めた版管理規約による．閲覧者向けの説明は `/policies/versioning/`（原稿は `policies/versioning/index.qmd`）に置く．
 
@@ -1072,13 +1074,13 @@ PDF 版は LuaLaTeX で生成する．和文組版には LuaTeX-ja を，書体�
 
 | 運用規約 | 実現する仕組み |
 | --- | --- |
-| 版番号は文献単位で独立して管理する | 版番号は各著作の front matter の `citation.version` に持つ．版ディレクトリも著作ごとに置く |
+| 版番号は文献単位で独立して管理する | 版番号は各論考の front matter の `citation.version` に持つ．版ディレクトリも論考ごとに置く |
 | 版番号は文字列として保持し，各構成要素を非負整数として比較する．先頭に不要なゼロを付与しない | `citation.version` は引用符で囲んだ文字列で書く．形式は `^(0\|[1-9][0-9]*)\.(0\|[1-9][0-9]*)$` とし，比較は構成要素ごとに整数として行う（1.9 < 1.10）．検査 V1，V2（§11.7） |
 | 一度公開された版の文献内容を後から変更しない．誤字脱字の訂正についても新しい版を発行する | 版スナップショット（§11.4），固定した PDF，検査 V6，V7，版タグの保護 |
 | 未公開の編集段階における変更のたびに版番号を更新する必要はない | 版番号は公開するときに付ける．作業ブランチ上の未公開の変更は自由に行える．main に統合する時点で，検査 V6 が新しい版としての公開を求める |
 | 出版基盤の実装やスタイルの変更のみを理由として文献の版番号を更新しない．ただし，公開済み PDF の同一性は維持する | HTML は複製した原稿から再生成され，変わるのは表示層だけである．PDF は公開時のファイルを固定し，再生成しない（§11.4） |
-| 最新版への恒久的な URL と，各版への固定 URL を提供する | `/works/<slug>/` と `/works/<slug>/v<版>/`（§6.4，§11.4） |
-| 各版について公開日，改訂内容，版番号，引用情報を管理する | front matter（`date-modified`，`citation.version`，`citation.*`）と，各著作の付録「改訂履歴」．表示は §11.8 |
+| 最新版への恒久的な URL と，各版への固定 URL を提供する | `/articles/<slug>/` と `/articles/<slug>/v<版>/`（§6.4，§11.4） |
+| 各版について公開日，改訂内容，版番号，引用情報を管理する | front matter（`date-modified`，`citation.version`，`citation.*`）と，各論考の付録「改訂履歴」．表示は §11.8 |
 | 既存文献を移行する際には，従前の稿番号や公開履歴との対応関係を明記する | §11.11 |
 | MAJOR と MINOR の判断が曖昧な場合は，AI が独断で決定せず，著者に判断を求める | CLAUDE.md |
 
@@ -1088,11 +1090,11 @@ YAML では，引用符のない `1.10` は数値の 1.1 に，`1.0` は数値�
 
 ### 11.4 版スナップショット
 
-版 `X.Y` を公開するとき，`works/<slug>/vX.Y/` を作る．
+版 `X.Y` を公開するとき，`articles/<slug>/vX.Y/` を作る．
 
 | 内容 | 性質 |
 | --- | --- |
-| `index.qmd` と資源（図，`references.bib`，CSL の複製など） | 公開時点の `works/<slug>/` の原稿一式の完全な複製．以後変更しない |
+| `index.qmd` と資源（図，`references.bib`，CSL の複製など） | 公開時点の `articles/<slug>/` の原稿一式の完全な複製．以後変更しない |
 | `<slug>-vX.Y.pdf` | 公開時に一度だけ生成した PDF．以後再生成しない（バイト列として不変） |
 | `_metadata.yml` | 付帯設定．本文の同一性には含めない |
 
@@ -1105,23 +1107,23 @@ cryolite:
   snapshot: true     # 表題部に版スナップショットの告知を出す（§11.8）
 ```
 
-- 著作ディレクトリの直下には `_metadata.yml` を置かない（検査 V8）．置くと版スナップショットにも継承され，旧版の表示が変わってしまうためである．
+- 論考ディレクトリの直下には `_metadata.yml` を置かない（検査 V8）．置くと版スナップショットにも継承され，旧版の表示が変わってしまうためである．
 - 告知を `include-before-body` で挿入する方法は採らなかった．ディレクトリの `_metadata.yml` で `/` 始まりのパスを指定すると，エラーも警告もなく無視されるためである【実験】．なお `template-partials` の `/` 始まりのパスは機能する【実験】．
 
 出力のされ方は次のとおりである．
 
 - **HTML**：ビルドのたびに，複製した原稿から再生成される．本文は不変だが，テーマなどの表示層は最新のものに追随する．
-- **PDF**：再生成しない．`project.resources`（`works/*/v*/*.pdf`）によって出力にそのまま複製される【実験】．
+- **PDF**：再生成しない．`project.resources`（`articles/*/v*/*.pdf`）によって出力にそのまま複製される【実験】．
 
 このように分けるのは，固定すべきものが HTML と PDF で異なるからである．頁番号を含む PDF は，引用の対象として改ページの位置まで固定する必要がある．HTML は本文が固定されていればよい．
 
-CI は `quarto render --to html` でサイト全体を生成する．著作の共通設定に pdf 形式があっても，CI のビルドでは PDF は生成されない（§3.3 の 1）．このため HTML の他形式へのリンク（`format-links`）は無効にし，固定した PDF には `other-links` でリンクする．`format-links` を有効のままにすると，生成されない `index.pdf` へのリンクができてしまう【実験】．
+CI は `quarto render --to html` でサイト全体を生成する．論考の共通設定に pdf 形式があっても，CI のビルドでは PDF は生成されない（§3.3 の 1）．このため HTML の他形式へのリンク（`format-links`）は無効にし，固定した PDF には `other-links` でリンクする．`format-links` を有効のままにすると，生成されない `index.pdf` へのリンクができてしまう【実験】．
 
 ### 11.5 同一性の定義と不変条件
 
-著作 `<slug>` の版 `X.Y` の同一性を，次の 2 つで定義する．
+論考 `<slug>` の版 `X.Y` の同一性を，次の 2 つで定義する．
 
-1. Git タグ `<slug>/vX.Y` の指すコミットにおける `works/<slug>/` の原稿一式（本文の正本）．コミットとタグの ID は SHA-256 の値である（§12.6）．
+1. Git タグ `<slug>/vX.Y` の指すコミットにおける `articles/<slug>/` の原稿一式（本文の正本）．コミットとタグの ID は SHA-256 の値である（§12.6）．
 2. 版ディレクトリ内の PDF のバイト列．SHA-256 ハッシュ値を注釈付きタグのメッセージに記録する．
 
 次の不変条件を保つ．
@@ -1129,18 +1131,18 @@ CI は `quarto render --to html` でサイト全体を生成する．著作の�
 | # | 不変条件 | 検査 |
 | --- | --- | --- |
 | I1 | 版ディレクトリの `index.qmd`，資源，PDF は，追加した後に変更・削除しない | V7（実装済み） |
-| I2 | 版ディレクトリの原稿は，タグ `<slug>/vX.Y` の時点の `works/<slug>/` の原稿一式と一致する（版ディレクトリと `_metadata.yml` を除く） | 未実装（F1） |
-| I3 | main 上の `works/<slug>/` の原稿は，最新の版ディレクトリと一致する（main ＝ 公開状態） | V6（実装済み） |
+| I2 | 版ディレクトリの原稿は，タグ `<slug>/vX.Y` の時点の `articles/<slug>/` の原稿一式と一致する（版ディレクトリと `_metadata.yml` を除く） | 未実装（F1） |
+| I3 | main 上の `articles/<slug>/` の原稿は，最新の版ディレクトリと一致する（main ＝ 公開状態） | V6（実装済み） |
 | I4 | 版タグは移動・削除しない | GitHub の ruleset によるタグ保護（著者が設定する．U14） |
 | I5 | front matter の重複値（`citation.version`，URL とファイル名中の版番号，`date-modified` と `citation.issued`）が一致する | V3（実装済み） |
 
-### 11.6 公開の手順（著作）
+### 11.6 公開の手順（論考）
 
 | # | 工程 | 担当 |
 | --- | --- | --- |
 | 1 | 作業ブランチで原稿を改訂する．この段階では版番号を更新しなくてよい | 著者 |
 | 2 | 版番号（MAJOR と MINOR のどちらを繰り上げるか）と公開日を決め，front matter（`date-modified`，`citation.*`，`other-links`）と改訂履歴を更新する | 著者（値と文言は著者が決める） |
-| 3 | PDF を生成して確認する：`quarto render works/<slug>/index.qmd --to pdf`．事前に `scripts/test-typesetting.sh` で環境を確かめる（§12.5） | 著者，または指示を受けた AI（生成のみ） |
+| 3 | PDF を生成して確認する：`quarto render articles/<slug>/index.qmd --to pdf`．事前に `scripts/test-typesetting.sh` で環境を確かめる（§12.5） | 著者，または指示を受けた AI（生成のみ） |
 | 4 | 版スナップショットを作る：原稿一式を複製し，PDF を `<slug>-vX.Y.pdf` という名前で置き，§11.4 の `_metadata.yml` を作る | 機械的な作業．補助スクリプトで行う想定（未実装） |
 | 5 | 検査する：`quarto run scripts/check-versions.ts` | 著者，または指示を受けた AI |
 | 6 | サイト全体をローカルで確認する：`quarto render --to html`，`quarto preview` | 著者，または指示を受けた AI |
@@ -1165,15 +1167,15 @@ quarto run scripts/check-versions.ts --base <ref>  # <ref> と作業ツリーを
 | V5 | 公開済みの版は，MINOR を 1 繰り上げるか，MAJOR を 1 繰り上げて MINOR を 0 にする順に並ぶ |
 | V6 | 最新版の原稿は，最新の版スナップショットとバイト単位で一致する（I3．`draft: true` の文書を除く） |
 | V7 | 公開済みの版のファイルは，比較の基準から変更も削除もされていない（I1．付帯設定を除く） |
-| V8 | 著作ディレクトリの直下に `_metadata.yml` がない |
-| V9 | 著作の原稿（最新版と各版スナップショット）は，自分のディレクトリにある CSL の複製を `csl` で指定し，その複製は `assets/csl/` のいずれかの CSL とバイト単位で一致する．`bibliography` も自分のディレクトリ内のファイルを指す（§9.4.3） |
+| V8 | 論考ディレクトリの直下に `_metadata.yml` がない |
+| V9 | 論考の原稿（最新版と各版スナップショット）は，自分のディレクトリにある CSL の複製を `csl` で指定し，その複製は `assets/csl/` のいずれかの CSL とバイト単位で一致する．`bibliography` も自分のディレクトリ内のファイルを指す（§9.4.3） |
 | V10 | `assets/csl/` のファイル（上流のスタイルとロケール，改変版）は，比較の基準から変更も削除もされていない（§9.4.2，§9.4.6） |
 | V11 | `assets/csl/derived/` の改変版は，`scripts/build-csl.ts` の手順で上流のファイルから生成した結果と一致する（§9.4.6） |
 
 - **検査しないもの**：MAJOR と MINOR のどちらを繰り上げるべきか（変更の意味による著者の判断である），I2，I4．
 - **実装の選択**：TypeScript で書き，`quarto run` で実行する．Quarto に同梱の Deno で動き，YAML の解析には Quarto が同梱する `stdlib/yaml` を使う．新しい依存は増えず，検査の環境も Quarto の版の固定によって固定される．§14 の方針どおり，Python は使わない．
 - **検証**：試験用のリポジトリで 15 の事例を確かめた【実験】．引用符のない版番号，先頭のゼロ，版の飛び越し，MINOR を戻さない MAJOR の繰り上げ，版を作らない本文の変更，固定 URL の誤り，付帯設定の欠落，PDF の欠落，公開済みの版の変更などをすべて検出した．付帯設定だけの変更と，版のない下書きは合格した．
-- **検証（V9，V10）**：CSL の `/` 始まりの指定，`csl` の欠落，著作の CSL の複製の改変，`assets/csl/` の CSL の改変，ディレクトリ外の `bibliography` をすべて検出した．新しい CSL を別のディレクトリに加えることは許された【実験】．
+- **検証（V9，V10）**：CSL の `/` 始まりの指定，`csl` の欠落，論考の CSL の複製の改変，`assets/csl/` の CSL の改変，ディレクトリ外の `bibliography` をすべて検出した．新しい CSL を別のディレクトリに加えることは許された【実験】．
 - **CI への組み込み**（実装済み．§13.2）：PR では `--base` に統合先のブランチを，main への push では push 前のコミット（`github.event.before`）を指定する．比較のため，リポジトリの履歴をすべて取得する．push 前のコミットがない場合（すべて 0 の ID）と手動の実行では，`--base` を付けずに HEAD と比べる．
 
 ### 11.8 版の表示
@@ -1187,10 +1189,10 @@ quarto run scripts/check-versions.ts --base <ref>  # <ref> と作業ツリーを
 | 引用情報（「Version X.Y」を含む整形済みの引用と BibTeX） | HTML の付録「引用方法」 | Quarto 標準（§3.3 の 5） |
 
 - 表示の語は `_language.yml` の独自の UI 文字列（`cryolite-` で始まるキー）で与える．文書の `lang` に応じて日本語と英語が切り替わる【実験】．
-- 日本語の著作では，HTML の表題部と PDF の奥付の日付の欄を「初版公開日」と「この版の公開日」とする（U6）．`works/_metadata.yml` の `language` の `ja:` で上書きする．エッセイと研究ノートは「公開日」と「更新日」，英語の文書は Quarto の既定（Published，Modified）である．
+- 日本語の論考では，HTML の表題部と PDF の奥付の日付の欄を「初版公開日」と「この版の公開日」とする（U6）．`articles/_metadata.yml` の `language` の `ja:` で上書きする．エッセイと研究ノートは「公開日」と「更新日」，英語の文書は Quarto の既定（Published，Modified）である．
 - `title-metadata.html` は，Quarto 1.11.9 の部品を複製し，追加部分を目印のコメントで囲んだものである．目印の範囲を除くと複製元と一致することを確かめた．Quarto を更新するときは，複製元との差分を確認する．
 - `title.tex` は，Quarto 1.11.9 の部品 `share/formats/pdf/pandoc/title.tex` を複製し，`\date` の行だけを変えたものである（U30．2026-12-10 決定）．変更部分を目印のコメントで囲んだ．目印の範囲を除くと複製元と一致することを確かめた【実験】．Quarto を更新するときは，複製元との差分を確認する．組版テストが，1 ページ目に版番号と 2 つの日付の欄があることを検査する（§9.5.6）．
-- 以上の表示は，試験用の著作（0.1，0.2，1.0 と 1.9，1.10，および英語の 1.0）で確かめた【実験】．
+- 以上の表示は，試験用の論考（0.1，0.2，1.0 と 1.9，1.10，および英語の 1.0）で確かめた【実験】．
 
 ### 11.9 撤回と訂正
 
@@ -1199,7 +1201,7 @@ quarto run scripts/check-versions.ts --base <ref>  # <ref> と作業ツリーを
 
 ### 11.10 下書き
 
-- 新しい著作や改訂の下書きは，公開リポジトリの作業ブランチで扱い，GitHub に push する（U12．2026-12-10 決定）．未公開の編集段階では，変更のたびに版番号を更新しなくてよい．
+- 新しい論考や改訂の下書きは，公開リポジトリの作業ブランチで扱い，GitHub に push する（U12．2026-12-10 決定）．未公開の編集段階では，変更のたびに版番号を更新しなくてよい．
 - `draft: true` は「サイトに出さない」ための機能であり，内容を秘匿する機能ではない．公開リポジトリに push した下書きは誰でも読める（T14，U12）．
 
 ### 11.11 既存文献の移行
@@ -1231,7 +1233,7 @@ quarto run scripts/check-versions.ts --base <ref>  # <ref> と作業ツリーを
 | Quarto（Pandoc，Dart Sass，Deno，Bootstrap，検索用 JavaScript を同梱） | `_quarto.yml` の `quarto-required: "1.11.9"`．CI ではこの値を読み取り，`quarto-actions/setup` の `version` に渡す．版の指定を 1 か所にまとめるためである |
 | GitHub Actions | 各アクションをコミット SHA で固定する（タグ名はコメントに書く） |
 | ランナー | `ubuntu-26.04`（ローカルの Ubuntu 26.04 に合わせる）．`ubuntu-latest` は使わない |
-| CSL | CSL Project の配布物（スタイルとロケール）をコミット ID ごとにリポジトリに置き，改変版を記録した手順で生成し，著作ごとに複製を置く．ビルドのたびに取得しない（§9.4） |
+| CSL | CSL Project の配布物（スタイルとロケール）をコミット ID ごとにリポジトリに置き，改変版を記録した手順で生成し，論考ごとに複製を置く．ビルドのたびに取得しない（§9.4） |
 | PDF 用フォント | `scripts/setup-fonts.sh` が配布元の固定した版を取得し，SHA-256 で検証する．LaTeX からはファイル名で明示して読み込む（§9.5，§12.5） |
 | TeX Live | Ubuntu 26.04 のパッケージ（ローカルの版は `2025.20260124-1`）を使い，`latex-auto-install: false` とする（§12.5） |
 | Python などの実行環境 | サイトのビルドでは使わない（§12.3） |
@@ -1241,7 +1243,7 @@ quarto run scripts/check-versions.ts --base <ref>  # <ref> と作業ツリーを
 ### 12.3 計算を伴う文書
 
 - 原則として，サイトのビルドではコードを実行しない．
-- 研究のための実験と計算は，それぞれの研究リポジトリで行う．著作には，結果（図表，数値）と出所（リポジトリとコミット）を記す．
+- 研究のための実験と計算は，それぞれの研究リポジトリで行う．論考には，結果（図表，数値）と出所（リポジトリとコミット）を記す．
 - 文書の中でコードを実行する必要がある場合は，そのディレクトリで `freeze: true` を指定し，`_freeze/` をコミットする．CI は凍結済みの結果を使い，コードを実行しない．これは Quarto が推奨する「ローカルで実行し，CI でレンダリングする」方式である【文書】．実行環境の固定方法は，導入するときに決める（F4）．
 
 ### 12.4 Quarto の更新手順
@@ -1282,7 +1284,7 @@ sudo apt-get install --no-install-recommends \
 scripts/setup-fonts.sh
 export CRYOLITE_FONT_DIR="$HOME/.cache/cryolite.net/pdf-fonts/v1"
 scripts/test-typesetting.sh            # 組版テスト（PDF の場所が表示される）
-quarto render works/<slug>/index.qmd --to pdf
+quarto render articles/<slug>/index.qmd --to pdf
 ```
 
 CI での手順の概略（PDF の検査ジョブを追加するとき．F2）：
@@ -1414,7 +1416,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | 6 | 版の検査スクリプト `scripts/check-versions.ts`（**実装済み**） | 版管理規約，不変条件 I1，I3，I5，CSL の固定と非改変を確かめる（要件 5，6．§9.4，§11.7） | TypeScript を Quarto 同梱の Deno で実行する（`quarto run`）．追加の依存はない |
 | 7 | `_templates/latex/after-body.tex`（**実装済み**） | PDF 版の末尾に奥付（版，公開日，固定 URL，著作権，ライセンス）を出力する（§11.8，§15.5） | Quarto の中身が空の部品 `after-body.tex` を置き換えたもの |
 | 8 | `REUSE.toml`（**実装済み**） | ファイルごとのライセンスを機械可読な形で宣言する（§15.4） | REUSE 仕様に従う宣言ファイル．ツールへの依存はない |
-| 9 | 原稿テンプレート `_templates/manuscripts/`（**実装済み**） | 著作，エッセイ，研究ノートの front matter と書誌データの書き方を統一する（§8，§9.4） | Quarto がレンダリングしないディレクトリに置く雛形 |
+| 9 | 原稿テンプレート `_templates/manuscripts/`（**実装済み**） | 論考，エッセイ，研究ノートの front matter と書誌データの書き方を統一する（§8，§9.4） | Quarto がレンダリングしないディレクトリに置く雛形 |
 | 10 | CSL の改変版の生成スクリプト `scripts/build-csl.ts`（**実装済み**） | ロケールだけを改変した CSL を，上流のファイルから再現可能な形で生成し，手で編集されていないことを検査する（§9.4.6） | TypeScript を `quarto run` で実行する．追加の依存はない |
 | 11 | PDF の共通プリアンブル `_templates/latex/preamble.tex`（**実装済み**） | 書体をファイル名で明示し，版面，強調，数式，欠けたグリフの扱いを定める（§9.5） | `include-in-header` で読み込む LaTeX と Lua |
 | 12 | `scripts/setup-fonts.sh`，`scripts/test-typesetting.sh`（**実装済み**） | フォントの固定と検証，組版テスト（§9.5.6，§12.5） | シェルスクリプト（curl，unzip，sha256sum，pdffonts） |
@@ -1481,7 +1483,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 
 | 対象のファイル | 宣言されるライセンス |
 | --- | --- |
-| `**/*.qmd`，`**/*.md`，版の PDF（`works/*/v*/*.pdf`） | `CC-BY-4.0 AND MIT`（本文と図表は CC BY 4.0，文中のサンプルコードは MIT） |
+| `**/*.qmd`，`**/*.md`，版の PDF（`articles/*/v*/*.pdf`） | `CC-BY-4.0 AND MIT`（本文と図表は CC BY 4.0，文中のサンプルコードは MIT） |
 | `**/figures/**`，`**/references.bib`，`assets/images/**` | `CC-BY-4.0` |
 | `**/*.csl`（CSL Project の引用スタイル） | `CC-BY-SA-3.0`（著作権表示は各スタイルの `<info>` 要素に記載された著者と貢献者．本リポジトリの MIT と CC BY 4.0 の対象外．§9.4.2） |
 | `assets/csl/upstream/locales/**/locales-*.xml`（CSL Project のロケール） | `CC-BY-SA-3.0`（著作権表示は各ロケールの `<info>` 要素に記載された翻訳者） |
@@ -1501,7 +1503,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
   - `license.text`：「特記のない限り，本文と自作の図表等は CC BY 4.0，文中のオリジナルのサンプルコードは MIT License の下で提供する．第三者の著作物を除く．」
   - `license.url`：`https://cryolite.net/policies/license/`
   - `copyright`：「© Cryolite」
-- **著作**：`license` と `copyright` を共通設定に頼らず，原稿の front matter に書く．版スナップショットの表示が共通設定の変更で変わらないようにするためである（§8.2）．`copyright` は「© <初版の公開年> Cryolite」とする．
+- **論考**：`license` と `copyright` を共通設定に頼らず，原稿の front matter に書く．版スナップショットの表示が共通設定の変更で変わらないようにするためである（§8.2）．`copyright` は「© <初版の公開年> Cryolite」とする．
 
 メタデータの書き方には，実験で判明した次の制約がある．
 
@@ -1594,7 +1596,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 
 ### T4 最新版の PDF に固定 URL を設けない（採用）
 
-- **代替**：`/works/<slug>/<slug>.pdf` を常に最新版の PDF とする．
+- **代替**：`/articles/<slug>/<slug>.pdf` を常に最新版の PDF とする．
 - **採用理由**：GitHub Pages では PDF へのサーバー側リダイレクトができない．最新版の PDF に固定 URL を与えるには，同じファイルの複製が必要になる．
 - **代償**：「常に最新の PDF」へ直接リンクすることはできない．必要になれば複製で対応できる．
 
@@ -1624,11 +1626,11 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 - **理由**：最新版のページの本文と，そこに表示される版番号との一致を保てる．
 - **代償**：改訂作業は作業ブランチで行う必要がある．
 
-### T9 文献データを著作ごとに持つ（採用）
+### T9 文献データを論考ごとに持つ（採用）
 
 - **代替**：サイト共通の文献データベースを 1 つ持つ．
 - **理由**：版スナップショットの自己完結性を保てる．共通データを修正しても旧版の文献表は変わらない．
-- **代償**：同じ文献を複数の著作で重複して登録することになる．文献管理ソフトからの書き出しで負担を減らせる（任意）．
+- **代償**：同じ文献を複数の論考で重複して登録することになる．文献管理ソフトからの書き出しで負担を減らせる（任意）．
 
 ### T10 著者名の書式：筆名は `literal`，姓名を持つ人物は `family`／`given`（採用）
 
@@ -1701,19 +1703,19 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 - **理由**：配布元の文面をそのまま保てる．著作権表示は，REUSE 仕様に従って `REUSE.toml` とファイル内のヘッダで行う．
 - **代償**：`LICENSES/MIT.txt` だけを見ても著作権者が分からない．README と `REUSE.toml` で補う．
 
-### T19 CSL の固定方法：著作ごとに標準の CSL の複製を置く（採用）
+### T19 CSL の固定方法：論考ごとに標準の CSL の複製を置く（採用）
 
 - **代替**：
   - (a) 共有の CSL を `/` 始まりのパスで指す．`csl` では `/` 始まりのパスが解決されないので，採れない（§3.3 の 13）．
-  - (b) 共有の CSL を `works/_metadata.yml` で指定し，版スナップショットの付帯設定で CSL を固定する．
+  - (b) 共有の CSL を `articles/_metadata.yml` で指定し，版スナップショットの付帯設定で CSL を固定する．
   - (c) 共有の CSL を常に使い，CSL の更新を全版に反映する．
 - **理由**：
   - (b) では，CSL を更新したときに，最新版のページと，同じ版のスナップショットとで参考文献表記が食い違う．
   - (c) は，公開済みの旧版の表記を変えないという方針に反する．
-  - 複製なら，著作のディレクトリだけで原稿のレンダリング結果が決まる．版スナップショットにも自然に引き継がれる．
+  - 複製なら，論考のディレクトリだけで原稿のレンダリング結果が決まる．版スナップショットにも自然に引き継がれる．
 - **代償**：
   - 同じ CSL のファイルが作業ツリーに多数並ぶ．Git の保存容量はほとんど増えない．
-  - 公開済みの著作の CSL を更新するには，新しい版の公開が要る．
+  - 公開済みの論考の CSL を更新するには，新しい版の公開が要る．
 
 ### T20 日本語の文書のロケール：CSL に日本語のロケール要素を追加する（採用）
 
@@ -1843,10 +1845,11 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | U36 | 日付の表示形式（§3.3 の 43） | **決定（2026-12-10）**：ISO 形式（`date-format: iso`．§8.1） |
 | U37 | 傍注を使うか（P12） | **決定（2026-12-10）**：使わない（§9.1）．同日，HTML の画面の幅ごとの表示と PDF での傍注を試験し（§3.3 の 54，55），選択肢を比べたうえで再確認した |
 | U38 | サイト名と説明（`website.title`，`website.description`） | **決定（2026-12-10）**：サイト名は「Cryolite’s Miscellany」，説明は「学術文献に近い体裁の論考と，寝転んで読めるエッセイとが同居する，Cryolite の雑録．」とする（§8.5）．サイト名のアポストロフィは，HTML とフィードで表記を揃えるため，`_quarto.yml` に U+2019（’）で書く（§3.3 の 52） |
-| U39 | 版の公開履歴のページの置き場所と表示（§10.1） | **決定（2026-12-10）**：`/versions/` に置き，表で「公開日」「題名」「版」を示す．ナビゲーションバーには加えず，著作一覧のページからリンクする |
-| U40 | エッセイ，研究ノート，プロジェクトの著者の与え方（§3.3 の 49） | **決定（2026-12-10）**：種別の `_metadata.yml` ではなく，著作と同じく各原稿の front matter に書く（§8.4．原稿テンプレートに加えた） |
+| U39 | 版の公開履歴のページの置き場所と表示（§10.1） | **決定（2026-12-10）**：`/versions/` に置き，表で「公開日」「題名」「版」を示す．ナビゲーションバーには加えず，論考一覧のページからリンクする |
+| U40 | エッセイ，研究ノート，プロジェクトの著者の与え方（§3.3 の 49） | **決定（2026-12-10）**：種別の `_metadata.yml` ではなく，論考と同じく各原稿の front matter に書く（§8.4．原稿テンプレートに加えた） |
 | U41 | ホーム，著者について，404 の本文と，研究ノートの告知の文言 | **決定（2026-12-10）**：著者が書く．依頼があれば AI が文案を提案する．404 の本文と研究ノートの告知の文言は，AI の文案から著者が選んだ（2026-12-10．§8.4，§10.4）．「著者について」のページは本文を空のまま置いてある |
 | U42 | SNS 用の既定画像（`website.image`）とファビコン | **決定（2026-12-10）**：当面は置かない（§10.3） |
+| U43 | 学術文献の体裁を取る文献の種別の名前と URL | **決定（2026-12-11）**：日本語の種別名を「著作」から「論考」に，ディレクトリと URL を `works` から `articles` に変える（§5.2）．原稿テンプレートのディレクトリも `work` から `article` に変える |
 
 ### 18.2 PoC で検証する事項
 
@@ -1857,7 +1860,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | P3 | ~~HTML の表題部の template partial~~ 実装済み（§11.8） |
 | P4 | ~~独自の定理型の実現方法~~ 比べた（2026-12-10）．(a) 標準の型（例：`cnj`）の名前を文書ごとに `language` で変える方式は，定理と同じ見出しと参照（「原則 1」）になり，plain 様式の本文の字形も効く．(b) コールアウトは，参照の語が英語（「Important 1」）になる（§3.3 の 44）．(c) float 型は図と同じく中央揃えの浮動体になり，PDF では位置が動きうる．(a) を推奨する（U33） |
 | P5 | ~~日本語でのサイト内検索の実用性~~ 確かめた（2026-12-10）．Quarto の検索処理を，生成された `fuse.min.js` と同じ設定で再現して調べた．連続した語句は見つかるが，空白で区切った複数の語は見つからない（§3.3 の 40．U34） |
-| P6 | ~~版の公開履歴の一覧とフィード~~ 確かめた（2026-12-10）．`works/*/v*/index.qmd` を対象とする一覧は作れる（版スナップショットは検索と著作一覧から除かれる）．ただし，フィードの項目の日付は初版の公開日になる（§3.3 の 41．U35）．同じ著作の版は同じ題名なので，一覧で版を示すには説明文などに版番号を書く必要がある |
+| P6 | ~~版の公開履歴の一覧とフィード~~ 確かめた（2026-12-10）．`articles/*/v*/index.qmd` を対象とする一覧は作れる（版スナップショットは検索と論考一覧から除かれる）．ただし，フィードの項目の日付は初版の公開日になる（§3.3 の 41．U35）．同じ論考の版は同じ題名なので，一覧で版を示すには説明文などに版番号を書く必要がある |
 | P7 | ~~`_language.yml` の効く範囲~~ 確かめた（2026-12-10）．U6 の試験（§9.2）で，HTML の 69 語と PDF の 23 語が `_language.yml` で変わることを確かめた．変えられないもの：アルゴリズムの定理型の語，PDF の要旨の見出し（jlreq の語），コールアウトの相互参照の語（§3.3 の 44），日付の表示形式（§3.3 の 43．U36） |
 | P8 | ~~独自の `robots.txt` を置いたときの Quarto の挙動~~ 確かめた（2026-12-10．§3.3 の 42）．内容は U8 で決める |
 | P9 | ~~LuaLaTeX と jlreq による PDF との比較~~ LuaLaTeX を採用したので不要（T5） |
@@ -1901,7 +1904,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | 0.9 | PDF の書体と組版の実装（LuaLaTeX．**実施済み**．§9.5，§12.5） | AI（著者の指示による） |
 | 0.10 | 強調，定理の本文，等幅の和文の実装（PDF 版と HTML 版．**実施済み**．§9.5.2，§9.5.4） | AI（著者の指示による） |
 | 1 | PoC（**実施済み**．2026-12-10．結果は §18.2，判断が必要な事項は U27〜U37）：使い捨ての試験サイトで，未解決の事項（P1，P2，P4〜P8，P10〜P12，P14，P18）を検証する（P3 は実装済み，P9 は不要．PDF エンジンは LuaLaTeX に決定済み．T5） | AI（著者の指示による） |
-| 2 | 骨格の実装：`_quarto.yml`，種別ディレクトリ，一覧，about，policies，404，テーマ，`_language.yml`，template partial，CI（ビルドと検査のみ．デプロイは無効にしておく．SHA-256 形式での動作を確かめる．P19）（**実施中**．2026-12-10 開始．一覧，ナビゲーション，著作の共通設定，書体，版の公開履歴，研究ノートの告知の仕組み，CI を実装した．CI を push し，SHA-256 形式のリポジトリでのビルドと検査を確かめた（P19 の一部）．404 ページを作った．研究ノートの告知の文言を入れた．残りは，著者が書く本文（U41．著者について，任意でホーム）） | AI（著者の指示による） |
+| 2 | 骨格の実装：`_quarto.yml`，種別ディレクトリ，一覧，about，policies，404，テーマ，`_language.yml`，template partial，CI（ビルドと検査のみ．デプロイは無効にしておく．SHA-256 形式での動作を確かめる．P19）（**実施中**．2026-12-10 開始．一覧，ナビゲーション，論考の共通設定，書体，版の公開履歴，研究ノートの告知の仕組み，CI を実装した．CI を push し，SHA-256 形式のリポジトリでのビルドと検査を確かめた（P19 の一部）．404 ページを作った．研究ノートの告知の文言を入れた．残りは，著者が書く本文（U41．著者について，任意でホーム）） | AI（著者の指示による） |
 | 3 | 公開の準備：GitHub と DNS の設定（§13.4），デプロイの有効化（**一部実施**：§13.4 の手順 1．2026-12-10） | 著者 |
 | 4 | 最初のコンテンツの公開 | 著者 |
 | 5 | 検査の自動化（F1 から F3） | AI（著者の指示による） |
@@ -2034,3 +2037,4 @@ GitHub
 | 2026-12-10 | 傍注を使わない決定を再確認した（U37）．HTML の画面の幅ごとの傍注の表示と，PDF での傍注を試験した結果を記録し，§9.1 の決定の理由の記述（「PDF では脚注のままになり」）を正した．あわせて §3.3，§9.1，U37，P12 を更新した |
 | 2026-12-10 | 404 ページを作った（`404.qmd`．本文は著者が選んだ文案．U41）．Quarto が 404 ページのリンクを絶対パスで出力することを確かめた．あわせて §3.3，§7，§10.4，U41，§19 を更新した |
 | 2026-12-10 | 研究ノートの告知の文言を決定した（U13，U41．日本語と英語）．`_language.yml` に反映した．あわせて §7，§8.4，U41，§19 を更新した |
+| 2026-12-11 | 学術文献の体裁を取る文献の種別の名前と URL を変えた（U43）．種別名を「著作」から「論考」に，ディレクトリと URL を `works/` から `articles/` に，原稿テンプレートのディレクトリを `work/` から `article/` に変え，設定，スクリプト，テンプレート，試験用の文献，ページ（ホーム，版の公開履歴，404，版管理規約とライセンス方針の URL の例），CLAUDE.md，README を合わせた．本書は改訂履歴を除くすべての節で語と URL を改めた（一般の意味の「著作」は残した）．§5.2 に命名の理由を加え，§5.3 の記述を整えた |

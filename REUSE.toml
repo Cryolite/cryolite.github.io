@@ -16,7 +16,7 @@ version = 1
 
 # 文献の原稿と文書．本文と図表は CC BY 4.0，文中のオリジナルのサンプルコードは MIT．
 [[annotations]]
-path = ["**/*.qmd", "**/*.md", "works/*/v*/*.pdf"]
+path = ["**/*.qmd", "**/*.md", "articles/*/v*/*.pdf"]
 SPDX-FileCopyrightText = "Cryolite"
 SPDX-License-Identifier = "CC-BY-4.0 AND MIT"
 SPDX-FileComment = "本文と自作の図表等は CC-BY-4.0，文中のオリジナルのサンプルコードは MIT．"
@@ -63,7 +63,7 @@ SPDX-License-Identifier = "MIT"
 #   ライセンス：CC BY-SA 3.0（元のスタイルとロケールの条件を継承する）．
 #   SHA-256：1d5196e80b8c3e1b162ac89af0207e036adc737ed0c180800882cf6944ad0d2a
 #
-# 各著作のディレクトリには，上記のいずれかと同一内容の複製を置く．
+# 各論考のディレクトリには，上記のいずれかと同一内容の複製を置く．
 
 [[annotations]]
 path = "**/*.csl"

@@ -1,10 +1,10 @@
 ---
-# 著作の一覧（_design/architecture.md §10.1）．
-# 対象は works/<slug>/index.qmd（各著作の最新版）だけである．パターンは ./ で始める．
+# 論考の一覧（_design/architecture.md §10.1）．
+# 対象は articles/<slug>/index.qmd（各論考の最新版）だけである．パターンは ./ で始める．
 # "*/index.qmd" と書くと，どの深さのディレクトリにも一致し，版スナップショット
-# （works/<slug>/v<版>/index.qmd）も一覧に載る（§3.3 の 47）．
-title: "著作"
-# 一覧のページ自体は文献ではないので，Google Scholar 用のメタタグを出さない（works/_metadata.yml の設定を打ち消す）．
+# （articles/<slug>/v<版>/index.qmd）も一覧に載る（§3.3 の 47）．
+title: "論考"
+# 一覧のページ自体は文献ではないので，Google Scholar 用のメタタグを出さない（articles/_metadata.yml の設定を打ち消す）．
 google-scholar: false
 # 一覧のページには，付録の「ライセンス」欄と「著作権」欄を出さない（U20）．全ページのフッターにライセンスの表示がある．
 appendix-style: none

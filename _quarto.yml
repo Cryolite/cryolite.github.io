@@ -2,7 +2,7 @@
 project:
   type: website
   resources:
-    - "works/*/v*/*.pdf"   # 公開時に固定した各版の PDF（_design/architecture.md §11.4）
+    - "articles/*/v*/*.pdf"   # 公開時に固定した各版の PDF（_design/architecture.md §11.4）
 
 quarto-required: "1.11.9"
 
@@ -17,7 +17,7 @@ date-format: iso
 #   日本語の文書でも英語の表記規約で引用と参考文献を整形するため，ロケールだけを改変した
 #   改変版（assets/csl/derived/，scripts/build-csl.ts で生成）を使う（§9.4.6）．
 # - この csl は，版を持たない文書（エッセイ，研究ノートなど）の既定値である．
-#   著作は，各著作のディレクトリに置いた CSL の複製を front matter で指定する．
+#   論考は，各論考のディレクトリに置いた CSL の複製を front matter で指定する．
 # - 本文中の引用から参考文献の項目へリンクする．
 csl: assets/csl/derived/1aaf551f864d-938c09c164a6/chicago-author-date-cryolite.csl
 link-citations: true
@@ -65,8 +65,8 @@ website:
     type: overlay
   navbar:
     left:
-      - text: "著作"
-        href: works/index.qmd
+      - text: "論考"
+        href: articles/index.qmd
       - text: "エッセイ"
         href: essays/index.qmd
       - text: "研究ノート"

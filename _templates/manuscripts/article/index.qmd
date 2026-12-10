@@ -1,5 +1,5 @@
 ---
-# 著作（works）の原稿テンプレート（_design/architecture.md §8.2）．
+# 論考（articles）の原稿テンプレート（_design/architecture.md §8.2）．
 # 使い方は _templates/manuscripts/README.md を参照．「<」と「>」で囲んだ部分はすべて置き換えること．
 # 日付は YYYY-MM-DD の形で直接書く（today，now，last-modified は使わない）．
 title: "<題名>"
@@ -19,10 +19,10 @@ abstract: |
 description: "<SNS と一覧に表示する短い説明>"
 keywords: ["<キーワード>"]
 categories: ["<主題>"]
-# 英語の著作では次の行を有効にし，本文末尾の付録の見出しも英語にする（References，Revision History）．
+# 英語の論考では次の行を有効にし，本文末尾の付録の見出しも英語にする（References，Revision History）．
 # lang: en
 
-# 引用（§9.4）．csl には，著作のディレクトリに複製した CSL のファイル名を書く．
+# 引用（§9.4）．csl には，論考のディレクトリに複製した CSL のファイル名を書く．
 bibliography: references.bib
 csl: chicago-author-date-cryolite.csl
 
@@ -37,14 +37,14 @@ citation:
   type: article                   # CSL の文献種別（article / report / book など）
   version: "<版番号 MAJOR.MINOR>"
   issued: "<この版の公開日 YYYY-MM-DD．date-modified と同じ値>"
-  url: https://cryolite.net/works/<slug>/v<版番号>/
-  pdf-url: https://cryolite.net/works/<slug>/v<版番号>/<slug>-v<版番号>.pdf
+  url: https://cryolite.net/articles/<slug>/v<版番号>/
+  pdf-url: https://cryolite.net/articles/<slug>/v<版番号>/<slug>-v<版番号>.pdf
 format:
   html:
     other-links:
       - text: "PDF（第 <版番号> 版）"
         icon: file-pdf
-        href: /works/<slug>/v<版番号>/<slug>-v<版番号>.pdf
+        href: /articles/<slug>/v<版番号>/<slug>-v<版番号>.pdf
 
 # 最初の版を公開するまでは下書きとする．公開するときにこの行を削除する（§11.10）．
 draft: true

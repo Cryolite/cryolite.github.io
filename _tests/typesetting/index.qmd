@@ -1,7 +1,7 @@
 ---
 # 組版テスト用の文献（_design/architecture.md §9.5.6）．
-# scripts/test-typesetting.sh が，リポジトリの複製の works/ に著作として置き，著作の共通設定
-# （works/_metadata.yml）で PDF にする．サイトには出力しない（_ で始まるディレクトリ）．
+# scripts/test-typesetting.sh が，リポジトリの複製の articles/ に論考として置き，論考の共通設定
+# （articles/_metadata.yml）で PDF にする．サイトには出力しない（_ で始まるディレクトリ）．
 # 書誌データ（references.bib）は架空の試験用データである．
 title: "組版試験：Typesetting Test for cryolite.net"
 subtitle: "和文と欧文の書体，和欧混植，見出し，引用，数式，ソースコード"
@@ -23,7 +23,7 @@ copyright: "© 2027 Cryolite"
 citation:
   type: article
   version: "0.1"
-  url: https://cryolite.net/works/typesetting-test/v0.1/
+  url: https://cryolite.net/articles/typesetting-test/v0.1/
 ---
 
 ## 和文の書体

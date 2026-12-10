@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 組版テスト（_design/architecture.md §9.5.6）．
-# _tests/typesetting/ の試験用の文献を，著作の共通設定（works/_metadata.yml）で PDF にして，次を検査する．
+# _tests/typesetting/ の試験用の文献を，論考の共通設定（articles/_metadata.yml）で PDF にして，次を検査する．
 #   1. LaTeX のログ：グリフの欠落，フォントの代替，フォントの警告，エラー
 #   2. pdffonts：すべてのフォントが埋め込まれていること，指定外のフォントがないこと，
 #      指定した 17 のフォントファイルがすべて使われていること
@@ -23,19 +23,19 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 out="${1:-$(mktemp -d)}"
 mkdir -p "$out"
 
-# リポジトリの作業ツリーを複製し，試験用の文献を著作として置く．
+# リポジトリの作業ツリーを複製し，試験用の文献を論考として置く．
 tar -C "$root" --exclude=./.git --exclude=./_site --exclude=./.quarto -cf - . | tar -C "$out" -xf -
-test_dir="$out/works/typesetting-test"
+test_dir="$out/articles/typesetting-test"
 mkdir -p "$test_dir"
 cp "$root"/_tests/typesetting/* "$test_dir/"
 csl="$(sed -n 's/^csl: *//p' "$root/_quarto.yml")"
 cp "$root/$csl" "$test_dir/"
 
 cd "$out"
-log="works/typesetting-test/index.log"
-pdf="_site/works/typesetting-test/index.pdf"
+log="articles/typesetting-test/index.log"
+pdf="_site/articles/typesetting-test/index.pdf"
 status=0
-if ! quarto render works/typesetting-test/index.qmd --to pdf -M latex-clean:false -M keep-tex:true; then
+if ! quarto render articles/typesetting-test/index.qmd --to pdf -M latex-clean:false -M keep-tex:true; then
   echo "不合格: PDF の生成に失敗した．LaTeX のログの該当箇所："
   grep -n -E "Missing character|^! " "$log" || true
   exit 1
@@ -85,8 +85,8 @@ fi
 # 4. HTML 版の定理の本文
 # Lua フィルタ（_templates/html/theorem-cjk.lua）が，plain 様式の定理の本文の和文を <span class="cjk"> で囲み，
 # 定理の見出しと definition 様式の定理（定義）の本文を変えないこと．字形は assets/styles.scss が指定する．
-html="_site/works/typesetting-test/index.html"
-if quarto render works/typesetting-test/index.qmd --to html; then
+html="_site/articles/typesetting-test/index.html"
+if quarto render articles/typesetting-test/index.qmd --to html; then
   thm="$(sed -n '/<div id="thm-body"/,/<\/div>/p' "$html")"
   def="$(sed -n '/<div id="def-body"/,/<\/div>/p' "$html")"
   if ! grep -q '<em><span class="cjk">強調</span></em>' <<<"$thm"; then
@@ -108,7 +108,7 @@ fi
 
 # 5. 和文の約物
 # 試験用の文献の「……」と「——」が，\ldots や --- に変換されずに LaTeX に渡されていること．
-tex="$(find works/typesetting-test _site/works/typesetting-test -name index.tex 2>/dev/null | head -n 1)"
+tex="$(find articles/typesetting-test _site/articles/typesetting-test -name index.tex 2>/dev/null | head -n 1)"
 if [[ -z "$tex" ]] || ! grep -q '……' "$tex" || ! grep -q '——' "$tex" || grep -q '\\ldots\\ldots' "$tex"; then
   echo "不合格: 和文に接する「……」「——」が，文字のまま LaTeX に渡されていない（${tex:-LaTeX の原稿が見つからない}）．"
   status=1

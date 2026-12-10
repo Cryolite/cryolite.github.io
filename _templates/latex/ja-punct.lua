@@ -1,15 +1,22 @@
--- PDF 版で，和文に接する「…」「—」「―」を和文の書体で組ませる Lua フィルタ
--- （_design/architecture.md §9.5.4，§14 の 14．U27）．
+-- 和文に接する「…」「—」「―」を和文の書体で組ませる Lua フィルタ
+-- （_design/architecture.md §9.5.3，§14 の 14．PDF 版は U27，HTML 版は U5）．
 --
--- Pandoc の LaTeX 出力は，「…」（U+2026）を \ldots に，「—」（U+2014）を ---（欧文の合字）に変換する．
--- そのため PDF では欧文の書体（Libertinus Serif）で組まれ，和文の三点リーダーと二倍ダーシにならない．
--- このフィルタは，和文の文字に接するこれらの記号の連なりを，文字のまま LaTeX に渡す（RawInline）．
--- LuaTeX-ja は，これらを和文の文字として和文の書体で組む．
+-- PDF 版（LaTeX）：
+--   Pandoc の LaTeX 出力は，「…」（U+2026）を \ldots に，「—」（U+2014）を ---（欧文の合字）に変換する．
+--   そのため PDF では欧文の書体（Libertinus Serif）で組まれ，和文の三点リーダーと二倍ダーシにならない．
+--   このフィルタは，和文の文字に接するこれらの記号の連なりを，文字のまま LaTeX に渡す（RawInline）．
+--   LuaTeX-ja は，これらを和文の文字として和文の書体で組む．
+-- HTML 版：
+--   HTML 版の書体の指定は欧文のフォントを先に置く（assets/styles.scss．§3.3 の 51）．そのため，これらの記号は
+--   欧文のフォントの字形（ベースラインの点など）になる．このフィルタは，和文の文字に接するこれらの記号の連なりを
+--   <span class="cjk"> で囲む．assets/styles.scss が .cjk に和文のフォントを指定する．
+--   定理の本文では，_templates/html/theorem-cjk.lua が囲む和文と同じく正体になる．
 --
--- - PDF 版（LaTeX）だけを変える．HTML 版は変えない．
--- - 本文の文字列は変えない．LaTeX への渡し方を変えるだけである．
+-- - PDF 版と HTML 版だけを変える．
+-- - 本文の文字列は変えない．出力の形を変えるだけである．
 -- - 欧文の中の「…」「—」（前後のどちらにも和文の文字がないもの）は変えない．欧文の書体の字形のまま組まれる．
--- - 前後の判定は，同じ文字列（Str）の中だけで行う．
+-- - 前後の判定は，同じ文字列（Str）の中だけで行う．そのため _quarto.yml の filters では，Str を分割する
+--   theorem-cjk.lua より前に置く．
 
 local TARGET = { [0x2026] = true, [0x2014] = true, [0x2015] = true }
 
@@ -22,8 +29,16 @@ local function is_cjk(c)
       or (c >= 0xFF00 and c <= 0xFFEF) or (c >= 0x20000 and c <= 0x3FFFF)
 end
 
+-- 和文に接する記号の連なりを，出力の形式に応じて包む．
+local wrap
+if quarto.doc.is_format("latex") then
+  wrap = function(text) return pandoc.RawInline("latex", text) end
+elseif quarto.doc.is_format("html") then
+  wrap = function(text) return pandoc.Span(pandoc.Str(text), { class = "cjk" }) end
+end
+
 function Str(el)
-  if not quarto.doc.is_format("latex") then return nil end
+  if not wrap then return nil end
   local cps = {}
   for _, c in utf8.codes(el.text) do cps[#cps + 1] = c end
   local out, plain, changed = pandoc.Inlines {}, {}, false
@@ -41,7 +56,7 @@ function Str(el)
       local prev, next = cps[i - 1], cps[j + 1]
       if (prev and is_cjk(prev)) or (next and is_cjk(next)) then
         flush_plain()
-        out:insert(pandoc.RawInline("latex", utf8.char(table.unpack(cps, i, j))))
+        out:insert(wrap(utf8.char(table.unpack(cps, i, j))))
         changed = true
       else
         for k = i, j do plain[#plain + 1] = cps[k] end

@@ -1,11 +1,27 @@
 // HTML 版の共通スタイル（_design/architecture.md §14 の 3）．
 // _quarto.yml の format.html.theme で，Quarto の既定の Bootstrap テーマに重ねる．
-// 現時点では，PDF 版に合わせた強調と定理の本文の字形だけを定める．
-// その他の調整は，サイトの骨格を実装する段階で追加する（§8.5）．
 
 /*-- scss:defaults --*/
 
+// ===== 書体（U5．2026-12-10 決定．§9.1）=====
+// 欧文のサンセリフ体，和文のゴシック体の順に指定する．Web フォントは使わず，閲覧環境のフォントを使う．
+// 欧文のフォントを先に置くのは，欧文の字形を斜体を持つフォントから取るためである．和文のフォントを先に置くと，
+// 欧文も和文のフォント（斜体を持たない）の字形になり，定理の本文の欧文が斜体にならない（§3.3 の 51）．
+$cryolite-font-latin: "Segoe UI", "Helvetica Neue", "Arial", "Noto Sans";
+$cryolite-font-ja: "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", "YuGothic", "Meiryo";
+// 入れ子のリストにすると，CSS のカスタムプロパティ（--bs-font-sans-serif など）に括弧付きで出力され，
+// 無効な値になる．join と append で 1 つのリストにする．
+$font-family-sans-serif: append(join($cryolite-font-latin, $cryolite-font-ja, comma), sans-serif, comma);
+
 /*-- scss:rules --*/
+
+// ===== 和文の印（.cjk）の書体（U5．§9.1）=====
+// Lua フィルタが <span class="cjk"> で囲んだ和文は，和文のフォントで表示する．
+// - _templates/latex/ja-punct.lua：和文に接する「…」「—」「―」．欧文のフォントの字形（ベースラインの点など）を避ける．
+// - _templates/html/theorem-cjk.lua：定理の本文の和文（字形の規則は下の「定理の本文」）．
+.cjk {
+  font-family: append($cryolite-font-ja, sans-serif, comma);
+}
 
 // ===== 強調（P17．2026-12-10 決定．§9.5.4）=====
 // PDF 版（_templates/latex/preamble.tex）と同じく，強調（<em>）は周囲の字形を反転させる．

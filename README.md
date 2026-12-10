@@ -42,6 +42,7 @@ Cryolite による学術的・知的出版のためのリポジトリです．ht
 | --- | --- |
 | 出版システム | [Quarto](https://quarto.org/) 1.11.9（版を固定して使用） |
 | PDF 生成 | LuaLaTeX（LuaTeX-ja，fontspec，unicode-math）．A4，本文 11pt，1 段組 |
+| HTML の書体 | 閲覧環境のフォント（欧文のサンセリフ体，和文のゴシック体の順．Web フォントは使いません） |
 | PDF の書体 | 和文：Noto Serif CJK JP，Noto Sans CJK JP．欧文：Libertinus Serif，TeX Gyre Heros．数式：Libertinus Math．等幅：DejaVu Sans Mono（等幅の文脈の和文は Noto Sans CJK JP で，1 字を欧文 2 字分の幅にします） |
 | 引用スタイル | Chicago Manual of Style 18th edition (author-date)（[CSL Project](https://citationstyles.org/) の `chicago-author-date.csl`）．日本語の文書でも英語の表記規約で整形するため，ロケールだけを改変した改変版を使います．HTML 版と PDF 版の両方で Pandoc の citeproc を使います |
 | 書誌データ | BibTeX 形式（`.bib`） |

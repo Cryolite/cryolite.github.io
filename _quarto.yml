@@ -90,10 +90,11 @@ format:
       - assets/styles.scss
 
 # Lua フィルタ（_design/architecture.md §14 の 13，14）．
+# - ja-punct.lua：和文に接する「…」「—」を和文の書体で組ませる（§9.5.3．PDF 版は U27，HTML 版は U5）．
+#   和文に接するかどうかを元の文字列で判定するため，Str を分割する theorem-cjk.lua より前に置く．
 # - theorem-cjk.lua：HTML 版の定理の本文の和文を <span class="cjk"> で囲む（§9.5.4）．
 #   Quarto が定理を処理した後に実行するため，quarto の後に置く．
-# - ja-punct.lua：PDF 版で，和文に接する「…」「—」を和文の書体で組ませる（§9.5.4．U27）．
 filters:
   - quarto
-  - _templates/html/theorem-cjk.lua
   - _templates/latex/ja-punct.lua
+  - _templates/html/theorem-cjk.lua

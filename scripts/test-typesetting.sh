@@ -6,7 +6,8 @@
 #      指定した 17 のフォントファイルがすべて使われていること
 #   3. pdftotext：等幅の和文 1 字が欧文 2 字分の幅であること（ソースコードの桁位置がそろうこと）
 #   4. HTML 版：plain 様式の定理の本文の和文が <span class="cjk"> で囲まれること（Lua フィルタ theorem-cjk.lua）
-#   5. 和文に接する「…」「—」が，文字のまま LaTeX に渡されること（Lua フィルタ ja-punct.lua）
+#   5. 和文に接する「…」「—」が，文字のまま LaTeX に渡され，HTML 版では <span class="cjk"> で囲まれること
+#      （Lua フィルタ ja-punct.lua）
 #   6. pdftotext：版面の右端を越える文字がないこと（コードの長い行の折り返しを含む）
 #   7. PDF の 1 ページ目（表題部）に，版番号，初版公開日，この版の公開日が表示されること（title.tex）
 #   8. PDF の定理などの番号が，HTML と同じ通し番号であること
@@ -110,6 +111,11 @@ fi
 tex="$(find works/typesetting-test _site/works/typesetting-test -name index.tex 2>/dev/null | head -n 1)"
 if [[ -z "$tex" ]] || ! grep -q '……' "$tex" || ! grep -q '——' "$tex" || grep -q '\\ldots\\ldots' "$tex"; then
   echo "不合格: 和文に接する「……」「——」が，文字のまま LaTeX に渡されていない（${tex:-LaTeX の原稿が見つからない}）．"
+  status=1
+fi
+# HTML 版では，<span class="cjk"> で囲まれ，assets/styles.scss の指定で和文のフォントで表示されること．
+if [[ ! -f "$html" ]] || ! grep -q '<span class="cjk">……</span>' "$html" || ! grep -q '<span class="cjk">——</span>' "$html"; then
+  echo "不合格: HTML 版で，和文に接する「……」「——」が <span class=\"cjk\"> で囲まれていない．"
   status=1
 fi
 

@@ -96,7 +96,7 @@ PDF の書体と組版は，設計書 §9.5 に定めてある．LuaLaTeX，LuaT
 
 - **書体，版面，傾斜量を変えない．** 書体，その版，`FakeSlant=0.25`，版面（A4，11pt，余白），等幅の和文の字送り（欧文 2 字分）を，著者の指示なしに変えない．
 - **PDF の体裁の決定を守る（設計書 §9.5）．** 次のものを，著者の指示なしに変えない．
-  - 和文に接する「…」「—」は，Lua フィルタ `_templates/latex/ja-punct.lua` で和文の書体で組む（U27）．
+  - 和文に接する「…」「—」は，Lua フィルタ `_templates/latex/ja-punct.lua` で和文の書体で組む（U27）．HTML 版でも同じフィルタで和文のフォントにする（U5）．`_quarto.yml` の `filters` では `theorem-cjk.lua` より前に置く．
   - コードの長い行は，fvextra で折り返す（U28）．
   - 図表の見出しは，番号と見出しを空白で区切る（PDF は全角，HTML は半角．U29）．
   - PDF の表題部に，版番号，初版公開日，この版の公開日を表示する（`_templates/latex/title.tex`．U30）．
@@ -105,13 +105,14 @@ PDF の書体と組版は，設計書 §9.5 に定めてある．LuaLaTeX，LuaT
   - 強調は，和文と欧文のそれぞれについて周囲の字形を反転させる．入れ子の深さに応じて正体と斜体を交互に切り替え，太字とは独立に扱う．
   - plain 様式の定理（定理，補題，系，命題，予想，アルゴリズム）の本文は，和文を正体，欧文を斜体とする．
   - HTML 版の表示は PDF 版に揃える．HTML 版では，Lua フィルタ（`_templates/html/theorem-cjk.lua`）が定理の本文の和文を `<span class="cjk">` で囲み，`assets/styles.scss` が和文と欧文の字形を別々に指定する．
+  - HTML 版の書体は，欧文のフォントを和文のフォントより先に指定する（U5．設計書 §9.1）．和文のフォントを先に置くと，定理の本文の欧文が斜体にならない．
   - これらを著者の指示なしに変えない．
 - **暗黙の代替と欠落を許さない．**
   - フォントは `_templates/latex/preamble.tex` でファイル名を明示して読み込む．名前で検索する指定や，代替フォント（fallback）を加えない．
   - 欧文に疑似斜体を，和文に疑似太字を使わない．
   - `\tracinglostchars=3` を弱めない．
   - コールアウトのアイコン（`callout-icon: false`）を有効にしない．指定外のフォントが埋め込まれるからである．
-- **検査する．** `preamble.tex`，`after-body.tex`，`works/_metadata.yml` の PDF 設定，TeX Live，Quarto のいずれかを変えたら，`scripts/test-typesetting.sh` を実行する．LaTeX のログ，`pdffonts` の結果，等幅の桁位置と HTML 版の定理の本文の検査の結果，生成した PDF の場所を報告する．`assets/styles.scss` や `_templates/html/theorem-cjk.lua` を変えたときも実行する．強調と定理の本文の字形は自動では検査されないので，生成した PDF で確かめる．視覚的な品質の最終確認は著者が行う．
+- **検査する．** `preamble.tex`，`after-body.tex`，`works/_metadata.yml` の PDF 設定，TeX Live，Quarto のいずれかを変えたら，`scripts/test-typesetting.sh` を実行する．LaTeX のログ，`pdffonts` の結果，等幅の桁位置と HTML 版の定理の本文の検査の結果，生成した PDF の場所を報告する．`assets/styles.scss`，`_templates/html/theorem-cjk.lua`，`_templates/latex/ja-punct.lua` を変えたときも実行する．強調と定理の本文の字形は自動では検査されないので，生成した PDF で確かめる．視覚的な品質の最終確認は著者が行う．
 - **フォントを置かない．** フォントファイルをリポジトリに置かない．フォントの版を変えるときは，`scripts/setup-fonts.sh` の一覧を著者の指示に従って更新する．フォントのライセンスは元のライセンスに従う．
 - **導入しない．** フォントの取得（`scripts/setup-fonts.sh` の実行）と TeX Live のパッケージの導入は，環境の変更に当たる（§2.8）．試験のために実行するときは，`CRYOLITE_FONT_DIR` をスクラッチ領域などに向け，ユーザーの環境を変えない．
 - **数式は MathJax と共通の記法で書く．** 原稿の数式には，MathJax でも使える命令（`\mathbf`，`\boldsymbol`，`\mathbb`，`\mathcal`，`\mathfrak` など）を使う．`\symbf` などの unicode-math 固有の命令は使わない．

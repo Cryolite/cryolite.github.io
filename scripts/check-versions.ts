@@ -23,40 +23,43 @@
 //       生成した結果と一致する（手で編集されていない）．
 //
 // MAJOR と MINOR のどちらを繰り上げるべきかは，変更の意味による著者の判断であり，検査しない．
+//
+// 版スナップショットを作るスクリプト（scripts/make-snapshot.ts）も，この中の関数を使う．
+// 複製する原稿一式の範囲（manuscriptFiles）は，V6 で比べる範囲と同じでなければならない．
 
 import { parse } from "stdlib/yaml";
 import { checkAll as checkDerivedCsl } from "./build-csl.ts";
 
 const VERSION_RE = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
-const SNAPSHOT_DIR_RE = /^v((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))$/;
-const SNAPSHOT_LIKE_RE = /^v[0-9]/;
-const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const SNAPSHOT_DIR_RE = /^v((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))$/;
+export const SNAPSHOT_LIKE_RE = /^v[0-9]/;
+export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-type Version = { text: string; major: bigint; minor: bigint };
-type Meta = Record<string, unknown>;
+export type Version = { text: string; major: bigint; minor: bigint };
+export type Meta = Record<string, unknown>;
 
 const errors: string[] = [];
 const notes: string[] = [];
 const error = (where: string, message: string) => errors.push(`${where}: ${message}`);
 
-function parseVersion(text: string): Version | null {
+export function parseVersion(text: string): Version | null {
   const m = VERSION_RE.exec(text);
   return m ? { text, major: BigInt(m[1]), minor: BigInt(m[2]) } : null;
 }
 
 // 各構成要素を非負整数として比較する（1.9 < 1.10）．
-function compareVersions(a: Version, b: Version): number {
+export function compareVersions(a: Version, b: Version): number {
   if (a.major !== b.major) return a.major < b.major ? -1 : 1;
   if (a.minor !== b.minor) return a.minor < b.minor ? -1 : 1;
   return 0;
 }
 
-function isNextVersion(prev: Version, next: Version): boolean {
+export function isNextVersion(prev: Version, next: Version): boolean {
   return (next.major === prev.major && next.minor === prev.minor + 1n) ||
     (next.major === prev.major + 1n && next.minor === 0n);
 }
 
-function get(obj: unknown, ...keys: string[]): unknown {
+export function get(obj: unknown, ...keys: string[]): unknown {
   let cur = obj;
   for (const key of keys) {
     if (cur === null || typeof cur !== "object" || !(key in (cur as Meta))) return undefined;
@@ -79,7 +82,7 @@ async function readText(path: string): Promise<string | null> {
   }
 }
 
-async function isFile(path: string): Promise<boolean> {
+export async function isFile(path: string): Promise<boolean> {
   try {
     return (await Deno.stat(path)).isFile;
   } catch {
@@ -87,7 +90,7 @@ async function isFile(path: string): Promise<boolean> {
   }
 }
 
-async function subdirectories(path: string): Promise<string[]> {
+export async function subdirectories(path: string): Promise<string[]> {
   const names: string[] = [];
   for await (const entry of Deno.readDir(path)) {
     if (entry.isDirectory) names.push(entry.name);
@@ -96,7 +99,7 @@ async function subdirectories(path: string): Promise<string[]> {
 }
 
 // ドットで始まるファイルとディレクトリは比較の対象にしない．
-async function listFiles(dir: string, prefix = ""): Promise<string[]> {
+export async function listFiles(dir: string, prefix = ""): Promise<string[]> {
   const files: string[] = [];
   for await (const entry of Deno.readDir(dir)) {
     if (entry.name.startsWith(".")) continue;
@@ -107,49 +110,63 @@ async function listFiles(dir: string, prefix = ""): Promise<string[]> {
   return files.sort();
 }
 
-function frontMatter(where: string, text: string): Meta | null {
-  const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text);
-  if (!m) {
-    error(where, "YAML の front matter がない．");
-    return null;
-  }
-  try {
-    const value = parse(m[1]);
-    if (value !== null && typeof value === "object") return value as Meta;
-  } catch (e) {
-    error(where, `front matter を YAML として解釈できない（${(e as Error).message}）．`);
-    return null;
-  }
-  error(where, "front matter が YAML のマッピングでない．");
-  return null;
+// 最新版の原稿一式：論考ディレクトリのファイルのうち，版ディレクトリ（v で始まり数字が続く名前）と，
+// ドットで始まるものを除いたもの．V6 で比べる範囲であり，版スナップショットに複製する範囲である．
+export async function manuscriptFiles(workDir: string): Promise<string[]> {
+  return (await listFiles(workDir)).filter((f) => !SNAPSHOT_LIKE_RE.test(f.split("/")[0]));
 }
 
-// V1
-function checkVersionValue(where: string, value: unknown): Version | null {
-  if (value === undefined || value === null) {
-    error(where, "citation.version がない．");
+// front matter を取り出して解釈する．問題があれば，その説明を返す．
+export function parseFrontMatter(text: string): { meta: Meta } | { problem: string } {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text);
+  if (!m) return { problem: "YAML の front matter がない．" };
+  try {
+    const value = parse(m[1]);
+    if (value !== null && typeof value === "object") return { meta: value as Meta };
+  } catch (e) {
+    return { problem: `front matter を YAML として解釈できない（${(e as Error).message}）．` };
+  }
+  return { problem: "front matter が YAML のマッピングでない．" };
+}
+
+function frontMatter(where: string, text: string): Meta | null {
+  const result = parseFrontMatter(text);
+  if ("problem" in result) {
+    error(where, result.problem);
     return null;
   }
+  return result.meta;
+}
+
+// V1．citation.version の値を解釈する．問題があれば，その説明を返す．
+export function parseVersionValue(value: unknown): { version: Version } | { problem: string } {
+  if (value === undefined || value === null) return { problem: "citation.version がない．" };
   if (typeof value !== "string") {
-    error(
-      where,
-      `citation.version は引用符で囲んだ文字列で書くこと（例："1.10"）．` +
+    return {
+      problem: `citation.version は引用符で囲んだ文字列で書くこと（例："1.10"）．` +
         `YAML では引用符のない 1.10 は数値 1.1 と解釈される（現在の値：${String(value)}）．`,
-    );
-    return null;
+    };
   }
   const version = parseVersion(value);
   if (!version) {
-    error(
-      where,
-      `citation.version "${value}" は MAJOR.MINOR の形式でない` +
+    return {
+      problem: `citation.version "${value}" は MAJOR.MINOR の形式でない` +
         `（各構成要素は，先頭に不要なゼロのない非負整数）．`,
-    );
+    };
   }
-  return version;
+  return { version };
 }
 
-async function sha256(path: string): Promise<string> {
+function checkVersionValue(where: string, value: unknown): Version | null {
+  const result = parseVersionValue(value);
+  if ("problem" in result) {
+    error(where, result.problem);
+    return null;
+  }
+  return result.version;
+}
+
+export async function sha256(path: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", await Deno.readFile(path));
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -265,7 +282,7 @@ async function compareLatestWithSnapshot(slug: string, version: Version) {
   const workDir = `articles/${slug}`;
   const snapshotDir = `${workDir}/v${version.text}`;
   const pdfName = `${slug}-v${version.text}.pdf`;
-  const latest = (await listFiles(workDir)).filter((f) => !SNAPSHOT_LIKE_RE.test(f.split("/")[0]));
+  const latest = await manuscriptFiles(workDir);
   const snapshot = (await listFiles(snapshotDir)).filter((f) => f !== "_metadata.yml" && f !== pdfName);
 
   const latestSet = new Set(latest);
@@ -435,4 +452,4 @@ async function main() {
   console.log(`版の検査に合格した（論考 ${workCount} 件，公開済みの版 ${versionCount} 件）．`);
 }
 
-await main();
+if (import.meta.main) await main();

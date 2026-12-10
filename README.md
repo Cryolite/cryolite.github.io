@@ -71,6 +71,7 @@ scripts/setup-fonts.sh                 # フォントを取得し，SHA-256 で�
 export CRYOLITE_FONT_DIR="$HOME/.cache/cryolite.net/pdf-fonts/v1"
 scripts/test-typesetting.sh            # 組版テスト
 quarto render articles/<slug>/index.qmd --to pdf
+quarto run scripts/make-snapshot.ts <slug>   # 版スナップショットの作成（設計書 §11.6）
 ```
 
 ## リポジトリの構成（予定）
@@ -87,7 +88,7 @@ policies/          版，引用，ライセンスなどの方針
 assets/            スタイル，引用スタイル（CSL の上流のファイルと改変版），画像
 _templates/        Quarto の template partial，PDF のプリアンブル，HTML 版の Lua フィルタ，原稿テンプレート
 _tests/            組版テスト用の文献（サイトには出力しません）
-scripts/           検査，CSL の生成，フォントの取得，組版テストのスクリプト
+scripts/           検査，版スナップショットの作成，CSL の生成，フォントの取得，組版テストのスクリプト
 _design/           設計文書（サイトには出力しません）
 .github/workflows/ 版の検査，ビルド，デプロイ
 LICENSES/          ライセンス文（MIT，CC BY 4.0，CC BY-SA 3.0）

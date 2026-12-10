@@ -23,7 +23,7 @@
    ```
 
 3. `index.qmd` の「<」と「>」で囲んだ部分をすべて置き換える．`references.bib` には，雛形を参考に書誌データを書く．
-4. 最初の版を公開するまでは `draft: true` のままにする．公開の手順は設計書 §11.6 に従う．
+4. 最初の版を公開するまでは `draft: true` のままにする．公開の手順は設計書 §11.6 に従う．版スナップショットは `quarto run scripts/make-snapshot.ts <slug>` で作る（PDF を生成した後に実行する）．
 5. `quarto run scripts/check-versions.ts` で検査する．
 
 ## エッセイと研究ノートを始める

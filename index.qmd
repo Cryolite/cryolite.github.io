@@ -1,6 +1,8 @@
 ---
 # ホーム（_design/architecture.md §6.2，§10.1）：サイト全体の新着の一覧とフィード．
 # 著作は各著作の最新版（works/<slug>/index.qmd）だけを対象とし，版スナップショットは含めない．
+# 一覧のページには，付録の「ライセンス」欄と「著作権」欄を出さない（U20）．全ページのフッターにライセンスの表示がある．
+appendix-style: none
 listing:
   contents:
     - "works/*/index.qmd"

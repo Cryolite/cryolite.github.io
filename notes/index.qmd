@@ -1,6 +1,8 @@
 ---
 # 研究ノートの一覧（_design/architecture.md §10.1）．
 title: "研究ノート"
+# 一覧のページには，付録の「ライセンス」欄と「著作権」欄を出さない（U20）．全ページのフッターにライセンスの表示がある．
+appendix-style: none
 listing:
   contents: "./*/index.qmd"
   sort: "date desc"

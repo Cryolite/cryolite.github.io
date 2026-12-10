@@ -6,6 +6,8 @@
 title: "著作"
 # 一覧のページ自体は文献ではないので，Google Scholar 用のメタタグを出さない（works/_metadata.yml の設定を打ち消す）．
 google-scholar: false
+# 一覧のページには，付録の「ライセンス」欄と「著作権」欄を出さない（U20）．全ページのフッターにライセンスの表示がある．
+appendix-style: none
 listing:
   contents: "./*/index.qmd"
   sort: "date desc"

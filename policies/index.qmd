@@ -1,6 +1,8 @@
 ---
 # 方針の一覧（_design/architecture.md §6.2）．
 title: "方針"
+# 一覧のページには，付録の「ライセンス」欄と「著作権」欄を出さない（U20）．全ページのフッターにライセンスの表示がある．
+appendix-style: none
 listing:
   contents: "./*/index.qmd"
   type: table

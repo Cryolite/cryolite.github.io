@@ -8,6 +8,7 @@
 #   4. HTML 版：plain 様式の定理の本文の和文が <span class="cjk"> で囲まれること（Lua フィルタ theorem-cjk.lua）
 #   5. 和文に接する「…」「—」が，文字のまま LaTeX に渡されること（Lua フィルタ ja-punct.lua）
 #   6. pdftotext：版面の右端を越える文字がないこと（コードの長い行の折り返しを含む）
+#   7. PDF の 1 ページ目（表題部）に，版番号，初版公開日，この版の公開日が表示されること（title.tex）
 # 生成した PDF の視覚的な確認は，人が行う（最後に PDF の場所を表示する）．
 #
 # 使い方：scripts/setup-fonts.sh を実行して CRYOLITE_FONT_DIR を設定したうえで，
@@ -125,13 +126,21 @@ if [[ -n "$over" ]]; then
   status=1
 fi
 
+# 7. PDF の表題部
+# 試験用の文献の版番号（0.1）と 2 つの日付の欄が，1 ページ目に表示されること．
+page1="$(pdftotext -f 1 -l 1 "$pdf" -)"
+if ! grep -q '版 0\.1' <<<"$page1" || ! grep -q '初版公開日' <<<"$page1" || ! grep -q 'この版の公開日' <<<"$page1"; then
+  echo "不合格: PDF の 1 ページ目に，版番号または日付の欄がない．"
+  status=1
+fi
+
 echo
 echo "埋め込まれたフォント："
 pdffonts "$pdf"
 echo
 echo "PDF：$out/$pdf"
 if [[ $status -eq 0 ]]; then
-  echo "組版テストに合格した（ログ，フォント，等幅の桁位置，HTML 版の定理の本文，和文の約物，版面の右端の検査）．視覚的な品質は PDF を見て確かめること．"
+  echo "組版テストに合格した（ログ，フォント，等幅の桁位置，HTML 版の定理の本文，和文の約物，版面の右端，表題部の検査）．視覚的な品質は PDF を見て確かめること．"
 else
   echo "組版テストに不合格．"
 fi

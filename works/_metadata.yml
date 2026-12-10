@@ -34,4 +34,5 @@ format:
     # パスは，この _metadata.yml からの相対パスで書く（PDF 形式では / 始まりのパスが解決されない）．
     include-in-header: ../_templates/latex/preamble.tex
     template-partials:
+      - ../_templates/latex/title.tex        # 表題部（版番号，初版公開日，この版の公開日．U30）
       - ../_templates/latex/after-body.tex   # 奥付（版，公開日，固定 URL，著作権，ライセンス）

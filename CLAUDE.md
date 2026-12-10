@@ -99,6 +99,7 @@ PDF の書体と組版は，設計書 §9.5 に定めてある．LuaLaTeX，LuaT
   - 和文に接する「…」「—」は，Lua フィルタ `_templates/latex/ja-punct.lua` で和文の書体で組む（U27）．
   - コードの長い行は，fvextra で折り返す（U28）．
   - 図表の見出しは，番号と見出しを空白で区切る（PDF は全角，HTML は半角．U29）．
+  - PDF の表題部に，版番号，初版公開日，この版の公開日を表示する（`_templates/latex/title.tex`．U30）．
 - **強調と定理の本文の規則を守る（設計書 §9.5.4）．**
   - 強調は，和文と欧文のそれぞれについて周囲の字形を反転させる．入れ子の深さに応じて正体と斜体を交互に切り替え，太字とは独立に扱う．
   - plain 様式の定理（定理，補題，系，命題，予想，アルゴリズム）の本文は，和文を正体，欧文を斜体とする．
@@ -152,7 +153,7 @@ PDF の書体と組版は，設計書 §9.5 に定めてある．LuaLaTeX，LuaT
 | 凍結領域 | `works/*/v*/`（版スナップショット），版タグ，`_freeze/`，`LICENSES/`，ルートの `LICENSE` と `LICENSE-CODE`，CSL のファイル（`assets/csl/` の上流のファイルと改変版，各著作のディレクトリの複製） | 変更しない．`_freeze/` は著者の環境での `quarto render` によってのみ更新される |
 | 基盤領域 | `_quarto.yml`，`_language.yml`，各種別の `_metadata.yml`（版スナップショット内のものを除く），`assets/`，`_templates/`，`_tests/`，`.github/`，`scripts/`，`REUSE.toml`，`_design/`，`README.md`，`CLAUDE.md` | 依頼された作業の範囲で変更してよい．設計に関わる変更は設計書と整合させる |
 
-`_language.yml` の訳語，ページに表示される方針の文言，ライセンスの内容（`license`，`copyright`，`REUSE.toml` の許諾）は，著者が決める．`_templates/typst/biblio.typ` の複製元の部分（Quarto の原文）は変更しない．
+`_language.yml` の訳語，ページに表示される方針の文言，ライセンスの内容（`license`，`copyright`，`REUSE.toml` の許諾）は，著者が決める．`_templates/html/title-metadata.html` と `_templates/latex/title.tex` の複製元の部分（Quarto の原文）は変更しない．
 
 ## 4. 設計原則
 

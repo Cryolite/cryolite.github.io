@@ -1,0 +1,28 @@
+$-- SPDX-FileCopyrightText: 2020-2024 Posit Software, PBC
+$-- SPDX-FileCopyrightText: 2026 Cryolite
+$-- SPDX-License-Identifier: MIT
+$--
+$-- Quarto 1.11.9 の share/formats/pdf/pandoc/title.tex を複製し，PDF の表題部（1 ページ目）に版番号，
+$-- 初版公開日，この版の公開日を表示するよう \date の行を変えた template partial である
+$-- （_design/architecture.md §11.8．U30）．
+$-- 複製元の Quarto は MIT License（Copyright (c) 2020-2024 Posit Software, PBC）で配布されている．
+$-- 「変更（ここから）」と「変更（ここまで）」で囲んだ部分以外は複製元のまま変更しない．
+$-- Quarto を更新するときは，複製元との差分を確認すること．
+$--
+$if(title)$
+\title{$title$$if(thanks)$\thanks{$thanks$}$endif$}
+$endif$
+$if(subtitle)$
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{$subtitle$}
+$endif$
+$-- This supports Quarto's authors normalization
+\author{$for(authors)$$it.name.literal$$sep$ \and $endfor$}
+$-- 変更（ここから）：複製元は \date{$date$}．
+\date{$if(citation.version)$$quarto.language.cryolite-version$ $citation.version$\\$endif$$quarto.language.title-block-published$\quad $date$$if(date-modified)$\\$quarto.language.title-block-modified$\quad $date-modified$$endif$}
+$-- 変更（ここまで）

@@ -453,7 +453,7 @@ number-sections: true       # （未実装）
 - `csl`（版を持たない文書の既定の CSL），`link-citations: true`（§9.4）
 - `format.html`：Bootstrap テーマと `assets/styles.scss`
 
-現在の `_quarto.yml` には，`project.type`，`project.resources`，`quarto-required`，`lang`，`csl`，`link-citations`，`license`，`copyright`，`website.site-url`，`website.page-footer`，`format.html.theme`（Quarto の既定の Bootstrap テーマ `default` に `assets/styles.scss` を重ねる），`filters`（Quarto の処理の後に `_templates/html/theorem-cjk.lua` を実行する．§9.5.4），`crossref.sec-prefix` と `crossref.eq-prefix`（空にする．§9.3）だけを実装してある．その他の項目は，サイトの骨格を実装する段階で追加する．
+現在の `_quarto.yml` には，`project.type`，`project.resources`，`quarto-required`，`lang`，`csl`，`link-citations`，`license`，`copyright`，`website.site-url`，`website.page-footer`，`format.html.theme`（Quarto の既定の Bootstrap テーマ `default` に `assets/styles.scss` を重ねる），`filters`（Quarto の処理の後に `_templates/html/theorem-cjk.lua` を実行する．§9.5.4），`crossref.sec-prefix` と `crossref.eq-prefix`（空にする．§9.3），`crossref.title-delim`（空にする．§9.5.3）だけを実装してある．その他の項目は，サイトの骨格を実装する段階で追加する．
 
 ---
 
@@ -811,6 +811,9 @@ PDF 版は LuaLaTeX で生成する．和文組版には LuaTeX-ja を，書体�
   - 空白で折り返すことを優先し（`breakpreferspaces`），空白のない長い語（識別子，文字列，和文のコメント）は任意の位置で折り返す（`breakanywhere`）．構文の色分けのマクロの中でも折り返す（`breaknonspaceingroup`）．
   - 言語を指定しないコードブロックは LaTeX の `verbatim` 環境になるので，fancyvrb の `Verbatim` に置き換えて同じように折り返す．tcolorbox が `verbatim` を定義し直すので（§3.3 の 46），置き換えは文書の開始時に行う．
   - 折り返した位置には fvextra の既定の記号が付く．字形は Libertinus Math にあり，指定外のフォントは使わない【実験】．
+- **図表の見出しの区切り**（U29．2026-12-10 決定）：番号と見出しを空白で区切る（§3.3 の 37）．PDF は「表 1　見出し」（全角の空白．プリアンブルで caption パッケージの区切りを定義する），HTML は「表 1 見出し」（`crossref.title-delim: ""` による半角の空白）になる【実験】．
+  - `title-delim` を空にすると，Quarto は LaTeX で `\captionsetup{labelsep=none}` とするので，プリアンブルで文書の開始時に設定し直す【実験】．
+  - 英語の文書の PDF でも，区切りは全角の幅の空白になる．
 
 #### 9.5.4 強調と定理の本文（P17，U24．2026-12-10 決定）
 
@@ -888,6 +891,7 @@ PDF 版は LuaLaTeX で生成する．和文組版には LuaTeX-ja を，書体�
 - 文献引用と参考文献，数式，定理と証明，定理（plain 様式と definition 様式）の本文と強調，コールアウト，ソースコード（日本語のコメントを含む），脚注
 - 等幅の桁位置（和文と欧文の混ざり方が異なり，欧文の等幅で同じ桁数になる行）
 - コードの長い行（空白のある長い行，空白のない長い文字列，言語を指定しないコードブロック）
+- 見出しのある表（図表の見出しの区切り）
 - 奥付（記号を含む URL）
 
 `scripts/test-typesetting.sh` は，リポジトリの複製の `works/` にこの文献を置き，著作の共通設定で PDF と HTML を生成して，次を検査する．
@@ -1771,7 +1775,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | U26 | HTML 版の定理の本文の強調の和文を周囲と区別するために，Lua フィルタを採用するか（§9.5.4，§14） | **決定（2026-12-10）**：採用する．`_templates/html/theorem-cjk.lua`（§14 の 13，T27） |
 | U27 | PDF の和文の約物（「……」「——」）の字形（§3.3 の 35） | **決定（2026-12-10）**：Lua フィルタ `ja-punct.lua` で，和文に接するものを和文の書体で組む（§9.5.3，§14 の 14，T29） |
 | U28 | PDF のコードの長い行（§3.3 の 36） | **決定（2026-12-10）**：fvextra で折り返す（§9.5.3） |
-| U29 | 図表の見出しの区切り（「図 1: 見出し」の半角コロン．§3.3 の 37） | 選択肢：既定のまま，全角のコロンにする，全角の空白にする．HTML は `crossref.title-delim`，PDF は caption パッケージの設定で変える |
+| U29 | 図表の見出しの区切り（「図 1: 見出し」の半角コロン．§3.3 の 37） | **決定（2026-12-10）**：空白で区切る．PDF は全角の空白，HTML は半角の空白（§9.5.3） |
 | U30 | PDF の表題部に版番号と日付を表示するか（P2） | 提案：表示する．Quarto の部品 `title.tex` を複製して `\date` を変える（試作で確認） |
 | U31 | 日本語名の共著者の表記（§3.3 の 39） | 選択肢：(a) `literal` も書く（Quarto が生成する BibTeX では姓と名の区別がなくなる）．(b) 表題部などの部品で姓名の順を変える（独自の処理が要る） |
 | U32 | 定理などの番号の付け方（HTML は通し番号，PDF は節ごと．§3.3 の 38） | 提案：PDF も通し番号にして HTML と揃える．プリアンブルで各定理型の番号を `\counterwithout` で節から切り離す（試作で確認） |
@@ -1942,3 +1946,4 @@ GitHub
 | 2026-12-10 | 段階 1 の PoC を実施した．P1，P2，P4〜P8，P10〜P12，P14，P18 の結果を記録し，判断が必要な事項を U27〜U37 として加えた．あわせて §3.3，§9.4.4，§19 を更新した |
 | 2026-12-10 | PDF の和文の約物の扱いを決定（U27）．Lua フィルタ `_templates/latex/ja-punct.lua` を追加し，組版テストに検査を加えた．あわせて §9.5.3，§9.5.6，§14，T29，U27 を更新した |
 | 2026-12-10 | PDF のコードの長い行の扱いを決定（U28）．プリアンブルで fvextra の折り返しを有効にし，組版テストに版面の右端の検査を加えた．あわせて §3.3，§9.5.3，§9.5.6，U28 を更新した |
+| 2026-12-10 | 図表の見出しの区切りを決定（U29．空白で区切る）．`_quarto.yml` の `crossref.title-delim` とプリアンブルに反映し，組版テストの文献に見出しのある表を加えた．あわせて §8.5，§9.5.3，U29 を更新した |

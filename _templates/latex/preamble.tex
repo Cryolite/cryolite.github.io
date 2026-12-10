@@ -132,6 +132,16 @@ end
 }
 \makeatother
 
+% ===== 図表の見出しの区切り（U29．2026-12-10 決定）=====
+% 「図 1　見出し」のように，番号と見出しの間を全角の空白（1\zw）で区切る（_design/architecture.md §9.5.3）．
+% _quarto.yml の crossref.title-delim を空にすると Quarto は \captionsetup{labelsep=none} とするので，
+% 文書の開始時に設定し直す．
+\makeatletter
+\AtBeginDocument{\@ifpackageloaded{caption}{%
+  \DeclareCaptionLabelSeparator{cryolitezw}{\hspace{1\zw}}%
+  \captionsetup{labelsep=cryolitezw}}{}}
+\makeatother
+
 % ===== コードの長い行（U28．2026-12-10 決定）=====
 % PDF は横にスクロールできないので，コードの長い行を折り返す（fvextra．_design/architecture.md §9.5.3）．
 % - 空白で折り返すことを優先し，空白のない長い語（識別子，文字列，和文のコメント）は任意の位置で折り返す．

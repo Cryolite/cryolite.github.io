@@ -103,6 +103,16 @@ plain 様式の定理（定理，補題など）の本文では，和文は正�
 定義の本文は正体 Definition body is upright，*強調 emphasis*．
 :::
 
+## 図表の見出し
+
+| 項目 | 値 |
+| --- | ---: |
+| 試験 | 1 |
+
+: 見出しのある表（番号と見出しの区切りの試験） {#tbl-caption}
+
+[@tbl-caption] を参照．
+
 ## 注記
 
 ::: {.callout-note}

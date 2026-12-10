@@ -1,8 +1,21 @@
 # UI 文字列．文書の lang に応じて ja または en の値が使われる．
 # - cryolite- で始まるキーは，このサイト独自の UI 文字列である（_templates/ の partial で使う）．
-# - Quarto 標準の訳語（「作者」「セクション」「練習」など）の上書きは，
-#   著者の決定（_design/architecture.md の U6）を待って追加する．
+# - Quarto 標準の訳語の上書きは，著者が決めたものから追加する（_design/architecture.md の U6）．
+#   Quarto 1.11.9 の日本語の語は /opt/quarto/share/language/_language-ja.yml にある．
 ja:
+  # Quarto 標準の訳語の上書き（U6．2026-12-10 決定）．右のコメントは Quarto 1.11.9 の既定の語．
+  title-block-author-single: "著者"            # 作者
+  title-block-author-plural: "著者"            # 作者
+  listing-page-field-author: "著者"            # 作者
+  title-block-published: "公開日"              # 公開（著作では works/_metadata.yml で「初版公開日」に上書きする）
+  crossref-exr-title: "演習"                   # 練習
+  environment-remark-title: "注"               # 注釈
+  callout-note-title: "注記"                   # ノート
+  listing-page-order-by-default: "既定"        # デフォルト
+  search-label: "検索"                         # サーチ
+  # 節の参照の語（crossref-sec-prefix．既定は「セクション」）は使わない．_quarto.yml の crossref.sec-prefix を空にし，
+  # 原稿で番号の後に語を書く（[@sec-x] 節）．
+  # このサイト独自の語
   cryolite-version: "版"
   cryolite-version-url: "この版の固定 URL"
   cryolite-snapshot-notice: "このページは，この文献の特定の版を固定して公開するものであり，公開後に内容を変更しない．"

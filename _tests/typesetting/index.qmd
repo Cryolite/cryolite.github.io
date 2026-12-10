@@ -61,7 +61,7 @@ citation:
 
 括弧付きの引用 [@smith2019a, 50]，複数の文献 [@doe2015; @shiken2020]，叙述形式の @{yamada2021}，翻訳書 [@smithtrans2010]．
 
-## 数式
+## 数式 {#sec-math}
 
 行内の数式 $f(x) = \sum_{n=0}^{\infty} a_n x^n$ と，次の別行立ての数式：
 
@@ -69,7 +69,7 @@ $$
 \int_{-\infty}^{\infty} e^{-x^2}\,\mathrm{d}x = \sqrt{\pi}
 $$ {#eq-gauss}
 
-[@eq-gauss] を見よ．書体の種類（立体，斜体，太字，太字斜体，黒板太字，筆記体，フラクトゥール，サンセリフ，等幅）：
+[@eq-gauss] を見よ（[@sec-math] 節）．書体の種類（立体，斜体，太字，太字斜体，黒板太字，筆記体，フラクトゥール，サンセリフ，等幅）：
 
 $$
 \mathrm{Roman}\ x,\quad \mathit{Italic},\quad \mathbf{Bold},\quad \boldsymbol{\alpha\beta x},\quad \mathbb{R}\mathbb{N}\mathbb{Z},\quad \mathcal{FL},\quad \mathscr{FL},\quad \mathfrak{g},\quad \mathsf{X},\quad \mathtt{t}

@@ -129,6 +129,7 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 31. **GitHub の SHA-256 形式のリポジトリには，SHA-1 形式のローカルのリポジトリを push できない．** GitHub は空のリポジトリでも `object-format=sha256` を通知し，push は `the receiving end does not support this repository's hash algorithm` で失敗する．→ §12.6．
 32. **GitHub は，`LICENSES/` だけに置いたライセンス文を，リポジトリのライセンスとして表示しない．** 本リポジトリと `fsfe/reuse-tool` では，リポジトリのページにライセンスが表示されず，API でもライセンスは未検出だった．ルートに 2 つのライセンスファイルを置いた `serde-rs/serde`（`LICENSE-APACHE`，`LICENSE-MIT`）と `github/docs`（`LICENSE` に CC BY 4.0，`LICENSE-CODE` に MIT）では，「… licenses found」と両方が表示された．本リポジトリも，ルートに `LICENSE` と `LICENSE-CODE` を置いた後は「CC-BY-4.0, MIT licenses found」と表示された（いずれも 2026-12-10 に確認）．→ §15.3，T16．
 33. **Quarto は，citeproc をすべての Lua フィルタの後に実行する．** `filters` で `quarto` の後に置いたフィルタも，`at: post-quarto` や `at: post-render` のフィルタも，整形前の引用（`[@key]`）を受け取る．`filters` に `citeproc` を書くと，Quarto のフィルタがエラーで止まる．Quarto のソースにも「citeproc at the very end」とある【実験】．→ §9.4.5，U23．
+34. **節の参照の語を `_language.yml` で空にすると，番号の前に改行しない空白が残る．** `crossref.sec-prefix: ""` で空にすると残らない．語は常に番号の前に置かれ，後に置く設定はない．ディレクトリの `_metadata.yml` の `language` に `ja:` を付けると，日本語の文書の語だけを上書きできる【実験】．→ §9.2，§9.3，§11.8．
 
 ---
 
@@ -439,7 +440,7 @@ number-sections: true       # （未実装）
 - `csl`（版を持たない文書の既定の CSL），`link-citations: true`（§9.4）
 - `format.html`：Bootstrap テーマと `assets/styles.scss`
 
-現在の `_quarto.yml` には，`project.type`，`project.resources`，`quarto-required`，`lang`，`csl`，`link-citations`，`license`，`copyright`，`website.site-url`，`website.page-footer`，`format.html.theme`（Quarto の既定の Bootstrap テーマ `default` に `assets/styles.scss` を重ねる），`filters`（Quarto の処理の後に `_templates/html/theorem-cjk.lua` を実行する．§9.5.4）だけを実装してある．その他の項目は，サイトの骨格を実装する段階で追加する．
+現在の `_quarto.yml` には，`project.type`，`project.resources`，`quarto-required`，`lang`，`csl`，`link-citations`，`license`，`copyright`，`website.site-url`，`website.page-footer`，`format.html.theme`（Quarto の既定の Bootstrap テーマ `default` に `assets/styles.scss` を重ねる），`filters`（Quarto の処理の後に `_templates/html/theorem-cjk.lua` を実行する．§9.5.4），`crossref.sec-prefix`（空にする．§9.3）だけを実装してある．その他の項目は，サイトの骨格を実装する段階で追加する．
 
 ---
 
@@ -459,10 +460,27 @@ number-sections: true       # （未実装）
 - Quarto 標準の定理型（thm，lem，cor，prp，cnj，def，exm，exr，sol，rem，alg）と `.proof` を使う【文書】．`lang: ja` では HTML と PDF の両方で「定理」「定義」「証明」などの日本語の見出しになる【実験】．
 - 節を参照するには `number-sections: true` が必要である【文書】．著作の共通設定で有効にする．
 - 独自の定理型（例：「原則」）は，標準機能では定理と同等には作れない．独自の相互参照型が `kind: float` に限られるためである【文書】．実現方法は PoC で比較する（P4）．
-- UI 文字列は学術文書の慣行に合わせて調整する．同梱の訳語「作者」「セクション」「練習」を，プロジェクト直下の `_language.yml` で上書きする（Quarto 標準機能）．どの語にするか（「著者」「節」「演習」など）は著者が決める（U6）．
+- UI 文字列は，日本語の学術文書の標準的な用語法に合わせて調整する（U6．2026-12-10 決定）．Quarto 1.11.9 の同梱の訳語を，プロジェクト直下の `_language.yml` で上書きする（Quarto 標準機能）．
+
+  | 用途 | Quarto の既定 | 本サイト | 設定 |
+  | --- | --- | --- | --- |
+  | 表題部と一覧の著者欄 | 作者 | 著者 | `title-block-author-single`，`-plural`，`listing-page-field-author` |
+  | 公開日の欄 | 公開 | 公開日（著作では「初版公開日」） | `title-block-published`（著作は `works/_metadata.yml`．§11.8） |
+  | 更新日の欄 | 更新日 | 更新日（著作では「この版の公開日」） | `title-block-modified`（同上） |
+  | 演習（Exercise） | 練習 | 演習 | `crossref-exr-title` |
+  | 注（Remark） | 注釈 | 注 | `environment-remark-title` |
+  | 注記のコールアウト | ノート | 注記 | `callout-note-title` |
+  | 一覧の並べ替えの既定 | デフォルト | 既定 | `listing-page-order-by-default` |
+  | 検索ボタン | サーチ | 検索 | `search-label` |
+  | 節の参照 | セクション 1.1 | 1.1 節（語は原稿に書く．§9.3） | `_quarto.yml` の `crossref.sec-prefix: ""` |
+
+  - このサイトで表示される語は，Quarto の全 121 語を目印に置き換えた試験サイトで調べた（69 語）【実験】．上の表にない語は Quarto の既定のままとする．
+  - アルゴリズムの定理型は，見出しも参照も英語（「Algorithm 1」「alg. 1」）で表示される．Quarto の語ファイルに項目がなく，`_language.yml` では変えられない【実験】．
+  - 式の参照は「式 1」と表示される．日本語の論文で一般的な「式 (1)」にはならない【実験】．
 
 ### 9.3 日本語原稿の記法規約
 
+- 節や章の参照には，語が自動では付かない（§9.2）．番号の後に語を書く（例：`[@sec-intro] 節`，`第 [@sec-intro] 節`，`[@sec-intro] 章`）．英語の文書でも語を書く（例：`Section [@sec-intro]`）【実験】．
 - 相互参照と引用は角括弧の形式で書く（例：`[@thm-quotient]を参照`，`[@smith2020, p. 3]`）．`@thm-quotientを参照` のように日本語を空白なしで続けると，日本語の部分まで参照キーとして読まれ，参照が解決されない【実験】．
 - 叙述形式の引用を日本語の文に空白なしで続けるときは，キーを波括弧で囲む（例：`@{shiken2020}は`．出力は「試験 (2020年)は」）【実験】．
 - 数式マクロは各著作の原稿の中で定義する（自己完結性のため）．Pandoc は Markdown 中の LaTeX マクロ定義を展開してから各形式に出力する．
@@ -1059,6 +1077,7 @@ quarto run scripts/check-versions.ts --base <ref>  # <ref> と作業ツリーを
 | 引用情報（「Version X.Y」を含む整形済みの引用と BibTeX） | HTML の付録「引用方法」 | Quarto 標準（§3.3 の 5） |
 
 - 表示の語は `_language.yml` の独自の UI 文字列（`cryolite-` で始まるキー）で与える．文書の `lang` に応じて日本語と英語が切り替わる【実験】．
+- 日本語の著作では，HTML の表題部と PDF の奥付の日付の欄を「初版公開日」と「この版の公開日」とする（U6）．`works/_metadata.yml` の `language` の `ja:` で上書きする．エッセイと研究ノートは「公開日」と「更新日」，英語の文書は Quarto の既定（Published，Modified）である．
 - `title-metadata.html` は，Quarto 1.11.9 の部品を複製し，追加部分を目印のコメントで囲んだものである．目印の範囲を除くと複製元と一致することを確かめた．Quarto を更新するときは，複製元との差分を確認する．
 - PDF の 1 ページ目（表題部）への版番号の表示は，PoC の P2 で扱う．
 - 以上の表示は，試験用の著作（0.1，0.2，1.0 と 1.9，1.10，および英語の 1.0）で確かめた【実験】．
@@ -1688,7 +1707,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | U3 | 版番号の体系 | **決定（2026-12-10）**：§11.2，§11.3 |
 | U4 | 引用スタイル | **決定（2026-12-10）**：Chicago Manual of Style 18th edition（Author–Date）．§9.4 |
 | U5 | 書体 | **決定（2026-12-10）**：PDF の書体は §9.5.2．HTML の書体の指定順は，サイトの骨格を実装するときに決める |
-| U6 | 日本語 UI 文字列の語（「著者」「節」「演習」など．版の表示に使う独自の語「版」「この版の固定 URL」「最新版を見る」なども含む） | §9.2．独自の語は `_language.yml` に暫定の値を置いた |
+| U6 | 日本語 UI 文字列の語（「著者」「節」「演習」など．版の表示に使う独自の語「版」「この版の固定 URL」「最新版を見る」なども含む） | **決定（2026-12-10）**：§9.2 の表のとおり．独自の語は `_language.yml` の現在の値とする．式の参照の形（「式 1」）とアルゴリズムの定理型の英語の表示は，既知の制約として残る（§9.2） |
 | U7 | アクセス解析とコメント欄の有無 | 当面は設けない |
 | U8 | クローラー（AI の学習用を含む）への方針と `robots.txt` | ― |
 | U9 | DOI の付与と長期保存（Zenodo，Internet Archive，Software Heritage など）．Zenodo の「全版を代表する DOI」と「版ごとの DOI」は，本設計の恒久 URL と固定 URL に対応づけられる | 将来の検討課題 |
@@ -1864,3 +1883,4 @@ GitHub
 | 2026-12-10 | 著者の所属と ORCID を記載しないことを決定（U1）．§8.1，§8.2 を更新した |
 | 2026-12-10 | 下書きの保管場所を決定（U12．公開リポジトリの作業ブランチに push する）．§11.10，T14 を更新した |
 | 2026-12-10 | 同じ姓の日本人著者を区別するときのピリオドの扱いを決定（U23．当面は受け入れる）．改善の方法の検討結果を記録し，F10 を加えた．あわせて §3.3，§9.4.5 を更新した |
+| 2026-12-10 | UI の語を決定（U6）．著者，公開日（著作では初版公開日とこの版の公開日），演習，注，注記，既定，検索とし，節の参照の語を原稿に書く方式にした．`_language.yml`，`_quarto.yml` の `crossref`，`works/_metadata.yml` の `language`，原稿テンプレート，組版テストの文献に反映した．あわせて §3.3，§8.5，§9.2，§9.3，§11.8，U6 を更新した |

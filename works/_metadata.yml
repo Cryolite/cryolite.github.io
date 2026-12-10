@@ -11,6 +11,13 @@
 # リンク切れになる．PDF へのリンクは，各原稿の other-links で固定した PDF を指す（§11.4）．
 format-links: false
 
+# 日付の欄の語（U6．_design/architecture.md §11.8）．著作の date は初版の公開日，date-modified はこの版の公開日である．
+# 日本語の文書だけを上書きする（英語の文書は Quarto の既定の Published と Modified）．
+language:
+  ja:
+    title-block-published: "初版公開日"
+    title-block-modified: "この版の公開日"
+
 format:
   html:
     template-partials:

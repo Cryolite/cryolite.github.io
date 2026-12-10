@@ -21,6 +21,12 @@ lang: ja
 csl: assets/csl/derived/1aaf551f864d-938c09c164a6/chicago-author-date-cryolite.csl
 link-citations: true
 
+# 相互参照（_design/architecture.md §9.2，§9.3．U6）．
+# 節の参照に語を自動で付けない．原稿で番号の後に語を書く（日本語：[@sec-x] 節，第 [@sec-x] 節．英語：Section [@sec-x]）．
+# _language.yml で crossref-sec-prefix を空にすると，番号の前に改行しない空白が残るため，ここで指定する．
+crossref:
+  sec-prefix: ""
+
 # ライセンスと著作権の表示の既定値（_design/architecture.md §15）．
 # - license は配列にしないこと．Quarto は配列をメタデータの階層の間で連結するため，
 #   文書の front matter で上書きできなくなる．

@@ -162,7 +162,7 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
  ┌──────────────────────────────┐   git push   ┌─────────────────────────────────┐
  │ 原稿 .qmd / 図 / 文献 .bib      │ ───────────▶ │ Cryolite/cryolite.github.io      │
  │ quarto preview（確認）          │  （著者が実施）│  main ブランチ ＝ 公開状態         │
- │ 版の公開時のみ:                 │              │  タグ <slug>/v<版> ＝ 版の記録     │
+ │ 版の公開時のみ:                 │              │  版タグ articles/<slug>/v<版>      │
  │  quarto render … --to pdf     │              └──────────────┬──────────────────┘
  │  → PDF を版ディレクトリに固定     │                             │ push（main）
  └──────────────────────────────┘              ┌──────────────▼──────────────────┐
@@ -1123,7 +1123,7 @@ CI は `quarto render --to html` でサイト全体を生成する．論考の�
 
 論考 `<slug>` の版 `X.Y` の同一性を，次の 2 つで定義する．
 
-1. Git タグ `<slug>/vX.Y` の指すコミットにおける `articles/<slug>/` の原稿一式（本文の正本）．コミットとタグの ID は SHA-256 の値である（§12.6）．
+1. Git タグ `articles/<slug>/vX.Y`（版タグ）の指すコミットにおける `articles/<slug>/` の原稿一式（本文の正本）．コミットとタグの ID は SHA-256 の値である（§12.6）．
 2. 版ディレクトリ内の PDF のバイト列．SHA-256 ハッシュ値を注釈付きタグのメッセージに記録する．
 
 次の不変条件を保つ．
@@ -1131,10 +1131,16 @@ CI は `quarto render --to html` でサイト全体を生成する．論考の�
 | # | 不変条件 | 検査 |
 | --- | --- | --- |
 | I1 | 版ディレクトリの `index.qmd`，資源，PDF は，追加した後に変更・削除しない | V7（実装済み） |
-| I2 | 版ディレクトリの原稿は，タグ `<slug>/vX.Y` の時点の `articles/<slug>/` の原稿一式と一致する（版ディレクトリと `_metadata.yml` を除く） | 未実装（F1） |
+| I2 | 版ディレクトリの原稿は，タグ `articles/<slug>/vX.Y` の時点の `articles/<slug>/` の原稿一式と一致する（版ディレクトリと `_metadata.yml` を除く） | 未実装（F1） |
 | I3 | main 上の `articles/<slug>/` の原稿は，最新の版ディレクトリと一致する（main ＝ 公開状態） | V6（実装済み） |
-| I4 | 版タグは移動・削除しない | GitHub の ruleset によるタグ保護（著者が設定する．U14） |
+| I4 | 版タグは移動・削除しない | GitHub の ruleset によるタグの保護（著者が設定する．§13.4 の手順 6．U14） |
 | I5 | front matter の重複値（`citation.version`，URL とファイル名中の版番号，`date-modified` と `citation.issued`）が一致する | V3（実装済み） |
+
+版タグの名前と保護（U14．2026-12-11 決定）：
+
+- 名前は `articles/<slug>/vX.Y` とする（例：`articles/quotient-set-realism/v1.0`）．版ディレクトリのパス（`articles/<slug>/vX.Y/`）と同じ形にして，タグとディレクトリの対応を一目で分かるようにし，ruleset の対象を版タグだけに限るためである．比べた案：`<slug>/vX.Y`（短いが，将来のほかのタグと名前空間を共有し，ruleset の対象のパターン `*/v*` がほかのタグにも当たりうる），`<slug>-vX.Y`（スラッグのハイフンと紛れ，パターンが広すぎる）．
+- 注釈付きタグとし，メッセージに PDF の SHA-256 を記録する（§11.6 の手順 7）．署名付きのタグは，鍵の準備が要るので使わない．
+- GitHub の tag ruleset で，版タグの更新と削除を誰にも許さない（§13.4 の手順 6）．除外の一覧（bypass list）は空とし，作成は制限しない．版タグを動かす必要が生じたときは，著者が ruleset を一時的に止める．除外の一覧に管理者を入れる案は，誤った強制的な push も通してしまうので採らなかった．
 
 ### 11.6 公開の手順（論考）
 
@@ -1146,7 +1152,7 @@ CI は `quarto render --to html` でサイト全体を生成する．論考の�
 | 4 | 版スナップショットを作る：原稿一式を複製し，PDF を `<slug>-vX.Y.pdf` という名前で置き，§11.4 の `_metadata.yml` を作る | 機械的な作業．補助スクリプトで行う想定（未実装） |
 | 5 | 検査する：`quarto run scripts/check-versions.ts` | 著者，または指示を受けた AI |
 | 6 | サイト全体をローカルで確認する：`quarto render --to html`，`quarto preview` | 著者，または指示を受けた AI |
-| 7 | コミットして main に統合し，注釈付きタグ `<slug>/vX.Y` を付ける（PDF の SHA-256 を記録する） | 著者 |
+| 7 | コミットして main に統合し，注釈付きタグ `articles/<slug>/vX.Y` を付ける（PDF の SHA-256 を記録する） | 著者 |
 | 8 | push する．CI がビルドとデプロイを行う | 著者 |
 
 ### 11.7 版の検査
@@ -1394,7 +1400,13 @@ GitHub Pages の公開元を「GitHub Actions」にする．`actions/upload-page
      - 確認の方法：公開の DNS への問い合わせ（DNS over HTTPS）と，著者による Route 53 の管理画面のレコードの一覧の確認．
 4. Settings → Pages → Custom domain に `cryolite.net` を設定し，証明書が発行されたら「Enforce HTTPS」を有効にする．
 5. 環境 `github-pages` のデプロイを main ブランチに限定する．この環境は，2026-12-10 の時点で既にある（GitHub の公開 API で確認）．
-6. ruleset で版タグ（`*/v*`）の更新と削除を禁止する（I4）．
+6. ruleset で版タグの更新と削除を禁止する（I4．U14）．
+   - Settings → Rules → Rulesets → New ruleset → New tag ruleset で作る．Ruleset name は `version-tags` などとし，Enforcement status は Active とする．
+   - Bypass list は空のままにする．
+   - Target tags は Include で `articles/*/v*` とする．fnmatch の `*` は `/` に一致しないので，`articles/<slug>/vX.Y` の形の名前だけに当たる【文書：Creating rulesets for a repository，2026-12-11 確認】．
+   - Tag protections では，Restrict updates，Restrict deletions，Block force pushes を選び，Restrict creations は選ばない．Restrict deletions と Block force pushes は既定で選ばれている【文書：Available rules for rulesets，2026-12-11 確認】．
+   - 個人アカウントの公開リポジトリ（GitHub Free）で tag ruleset が使えるかは，公式文書に明記がない．このリポジトリの ruleset の一覧を GitHub の API で問い合わせると，空の一覧が返った（HTTP 200．2026-12-11）．除外の一覧が空のときの管理者の扱いと，SHA-256 形式のリポジトリでの動作も，公式文書からは分からない（P19）．
+   - 設定した後，試験用のタグ（例：`articles/ruleset-test/v0.0`）を push し，更新と削除が拒否されることを確かめる．確かめた後，著者が ruleset を一時的に止めて試験用のタグを消し，有効に戻す．タグの push と削除の試みは GitHub 上の操作なので，AI は著者の許可を得てから行う．
 
 リポジトリに `CNAME` ファイルは置かない（独自の Actions ワークフローでは無視される．§3.2）．
 
@@ -1825,7 +1837,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | U11 | 長大な著作（複数の章を持つ書籍形式）の扱い | 単一の文書で始める．必要になれば，別リポジトリの Quarto book をプロジェクトサイト（`cryolite.net/<リポジトリ名>/`）として公開する案を検討する【未検証】 |
 | U12 | 下書きの保管場所（公開リポジトリのブランチ，非公開リポジトリ，ローカルのみ） | **決定（2026-12-10）**：公開リポジトリの作業ブランチに push する（§11.10，T14） |
 | U13 | 研究ノートの公開の粒度と，状態（着想，検討中など）の表示 | **決定（2026-12-10）**：状態は表示しない．全ノートに共通の告知を付ける（§8.4）．告知の文言は著者が決める（U41） |
-| U14 | 版タグの命名（`<slug>/vX.Y`）と ruleset による保護 | §11.5 |
+| U14 | 版タグの命名と ruleset による保護 | **決定（2026-12-11）**：名前は `articles/<slug>/vX.Y`（注釈付きタグ）．tag ruleset で更新と削除を誰にも許さない（除外の一覧は空，作成は制限しない）（§11.5，§13.4 の手順 6） |
 | U15 | `www` の扱い | **決定（2026-12-11）**：apex を正とし，`www` は GitHub Pages の自動リダイレクトで apex に転送する（§6.6） |
 | U16 | `cryolite.net` の DNS の現状（既存のレコード，メールの利用の有無） | **確認済み（2026-12-11）**：DNS は Amazon Route 53．メールの受信（Amazon SES）を今後も使う．GitHub Pages のために加えるレコードは，既存のレコードと競合しない（§13.4 の手順 3） |
 | U17 | リポジトリ内の文書（`README.md`，`CLAUDE.md`，設計文書）のライセンス | **確認済み（2026-12-10）**：「その他の文献の本文」として CC BY 4.0（文中のコードは MIT）とする（§15.1） |
@@ -2045,3 +2057,4 @@ GitHub
 | 2026-12-11 | 学術文献の体裁を取る文献の種別の名前と URL を変えた（U43）．種別名を「著作」から「論考」に，ディレクトリと URL を `works/` から `articles/` に，原稿テンプレートのディレクトリを `work/` から `article/` に変え，設定，スクリプト，テンプレート，試験用の文献，ページ（ホーム，版の公開履歴，404，版管理規約とライセンス方針の URL の例），CLAUDE.md，README を合わせた．本書は改訂履歴を除くすべての節で語と URL を改めた（一般の意味の「著作」は残した）．§5.2 に命名の理由を加え，§5.3 の記述を整えた |
 | 2026-12-11 | 「著者について」の本文を後回しにし，空のページのまま公開してよいことを決定した（U41）．これにより段階 2 を実施済みとした（§19） |
 | 2026-12-11 | `cryolite.net` の DNS の現状の確認の結果を記録し（U16），`www` の扱いを決定した（U15．apex に転送する）．あわせて §6.6，§13.4 を更新した |
+| 2026-12-11 | 版タグの名前と保護を決定した（U14．`articles/<slug>/vX.Y`，tag ruleset で更新と削除を禁止する）．あわせて §4，§11.5，§11.6，§13.4 を更新した |

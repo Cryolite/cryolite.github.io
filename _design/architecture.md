@@ -152,6 +152,7 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 54. **`reference-location: margin` は，HTML の文書の配置を変え，余白の注が重なることがある．** 幅の広い画面（1400 px）では，注が本文の右の余白に置かれ，ページ全体が左に寄る．幅 1000 px では本文の幅が狭くなる（1 行約 43 字が約 35 字になった）．狭い画面（540 px）では，注は参照した段落の直後に挟まる．長い注の近くに次の注があると，余白で 2 つの注が重なった（1400 px）．脚注（既定）では，番号にポインタを重ねると注の内容が浮かんで表示される（`footnotes-hover` の既定は `true`）【実験：Windows 11 の Chrome．2026-12-10】．→ U37．
 55. **`reference-location: margin` を PDF にも効かせると，本サイトの版面では傍注が崩れる．** Quarto は `sidenotes` パッケージで注を余白に置く．本文 41 字を左右中央に置く版面（§9.5.3）では余白が狭く，注が 1 字ずつ縦に並んでページからはみ出し，長い注の一部はページの下端から外れて見えなくなった（LaTeX のログに行のはみ出しが 177 件）．`format: html: reference-location: margin` と HTML だけに指定すると，PDF は脚注のままになる【実験：2026-12-10】．→ U37．
 56. **Quarto は，404 ページ（`404.qmd`）のサイト内のリンクと資源を，サイトの根からの絶対パスで出力する．** 本文のリンクは `/./articles/index.html`，スタイルシートとスクリプトは `/site_libs/…` となり，`quarto:offset` は `/` になる．存在しない深い階層の URL（`/articles/no-such-work/v9.9/`）に 404 ページを返す試験用のサーバーで，表示とリンクが正しいことを確かめた．404 ページは，検索の索引（`search.json`）とサイトマップに含まれない【実験：2026-12-10】．サイトをドメインの根（`https://cryolite.net/`）で公開する前提で成り立つ．→ §10.4．
+57. **GitHub Pages は，デプロイが 1 つもない状態でも，独自ドメインの設定と HTTPS の証明書の発行ができた．** 公開元を GitHub Actions にし，以前の Jekyll 版を取り下げ，ワークフローのデプロイを止めた状態で，独自ドメイン `cryolite.net` を設定し，DNS のレコードを加えると，Let's Encrypt の証明書（`cryolite.net` と `www.cryolite.net`）が発行された．`https://cryolite.net/` は 404 を返し，`www` からは `https://cryolite.net/` に転送された．Enforce HTTPS を有効にしても，`http://cryolite.net/` は転送されずに 404 を返した【実験：2026-12-11】．→ §13.4．
 
 ---
 
@@ -1387,8 +1388,10 @@ GitHub Pages の公開元を「GitHub Actions」にする．`actions/upload-page
    - 切り替えの前は「ブランチからのデプロイ」で，Jekyll 版が https://cryolite.github.io/ で公開されていた．切り替えた直後も公開は続いていた（§3.3 の 53）．
    - 切り替えた後の push では，Jekyll の組み立て（pages build and deployment）は動かない．デプロイのジョブも段階 3 まで無効なので，新しいデプロイは起きず，公開中のサイトは切り替えの前の最後の組み立てのまま残る（§3.3 の 53）．
    - Jekyll 版を取り下げるには，リポジトリのトップページの「GitHub Pages」の「Your site is live at」の横の「…」から「Unpublish site」を選ぶ．今のデプロイが取り除かれる．リポジトリの設定と中身には影響せず，後でワークフローが成功すれば新しいデプロイが作られる【文書：Unpublishing a GitHub Pages site】．著者が「Unpublish site」で取り下げた（2026-12-10）．取り下げた後，https://cryolite.github.io/ は HTTP 404 を返した【実験】．
-2. プロフィールの設定で `cryolite.net` を検証する（TXT レコード `_github-pages-challenge-<ユーザー名>.cryolite.net`）．
-3. DNS を設定する．
+手順 2〜4 は，GitHub の文書の求める順序（ドメインの検証 → リポジトリの独自ドメインの設定 → DNS のレコードの追加）で行う．すなわち，2，4 の前半（Custom domain），3，4 の後半（Enforce HTTPS）の順である【文書：Verifying your custom domain for GitHub Pages，Managing a custom domain for your GitHub Pages site，2026-12-11 確認】．手順 2〜5 は 2026-12-11 に著者が実施した．
+
+2. プロフィールの設定（リポジトリの設定ではない）で `cryolite.net` を検証する（**実施済み**．2026-12-11．著者）．Settings → Pages → Add a domain で `cryolite.net` を加え，表示された TXT レコード（`_github-pages-challenge-Cryolite.cryolite.net`）を DNS に加えてから Verify を押す．TXT レコードは検証の後も残す【文書：Verifying your custom domain for GitHub Pages】．
+3. DNS を設定する（**実施済み**．2026-12-11．著者）．
    - apex の A レコードと AAAA レコードを §3.2 の値で設定する．
    - `www` に `cryolite.github.io` への CNAME レコードを設定する．
    - ワイルドカードのレコードは使わない．
@@ -1398,8 +1401,13 @@ GitHub Pages の公開元を「GitHub Actions」にする．`actions/upload-page
      - 加えるレコード（apex の A と AAAA，`www` の CNAME，検証用の TXT）は，既存のレコードと名前か種類が違うので，競合しない．apex には MX があるので CNAME は置けないが，A と AAAA を使うので問題ない．
      - Route 53 では，A の 4 つの値を 1 つのレコードにまとめ，AAAA も同じようにする．検証用の TXT の名前と値は，GitHub の画面に示されたものを使う．
      - 確認の方法：公開の DNS への問い合わせ（DNS over HTTPS）と，著者による Route 53 の管理画面のレコードの一覧の確認．
-4. Settings → Pages → Custom domain に `cryolite.net` を設定し，証明書が発行されたら「Enforce HTTPS」を有効にする．
-5. 環境 `github-pages` のデプロイを main ブランチに限定する．この環境は，2026-12-10 の時点で既にある（GitHub の公開 API で確認）．
+   - Route 53 には，`cryolite.net` のホストゾーンがパブリックとプライベートの 1 つずつある．レコードは，NS の値がドメインの委任と一致するパブリックのゾーンに加えた．プライベートのゾーンは変えていない．プライベートのゾーンに関連付けた VPC の中からの問い合わせはプライベートのゾーンだけで答えられ，名前がなければ NXDOMAIN となり，既定ではパブリックのゾーンを見に行かない【文書：Route 53 Developer Guide の private hosted zone の注意点，2026-12-11 確認】．このため，その VPC の中からは GitHub Pages のレコードが見えないが，GitHub の検証と証明書の発行，閲覧者には影響しない．VPC の中からサイトを開く必要が生じたら，プライベートのゾーンにも同じレコードを加えるか，public DNS fallback を検討する．
+   - 加えたレコード（すべて TTL 300 秒）：apex の A（4 つ）と AAAA（4 つ），`www` の CNAME（`cryolite.github.io`），検証用の TXT．Google と Cloudflare の公開 DNS（DNS over HTTPS）で，すべて設定どおりに引けること，メールのレコードが変わっていないことを確かめた【実験：2026-12-11】．
+4. Settings → Pages → Custom domain に `cryolite.net` を設定し，証明書が発行されたら「Enforce HTTPS」を有効にする（**実施済み**．2026-12-11．著者）．
+   - デプロイが 1 つもない状態でも，独自ドメインを設定でき，証明書が発行された（§3.3 の 57）．証明書は Let's Encrypt が発行したもので，`cryolite.net` と `www.cryolite.net` の両方を含む【実験：2026-12-11】．
+   - `http://www.cryolite.net/` と `https://www.cryolite.net/` は，`https://cryolite.net/` に 301 で転送される（U15）．`https://cryolite.net/` は，デプロイがないので 404 を返す【実験：2026-12-11】．
+   - Enforce HTTPS を有効にした後も，`http://cryolite.net/` は HTTPS に転送されず 404 を返した【実験：2026-12-11】．デプロイがないためか，設定の反映を待っているためかは分からない．デプロイを有効にした後に確かめ直す．
+5. 環境 `github-pages` のデプロイを main ブランチに限定する（**設定済み**）．この環境は，リポジトリを作ったときに GitHub が作ったものとみられ（作成日時は 2026-12-10 07:55 UTC），初めから，デプロイできるブランチを選んだものだけに限り，`main`（ブランチ）の 1 件だけを許す設定になっていた（GitHub の公開 API で確認．2026-12-11）．著者の操作は要らなかった．
 6. ruleset で版タグの更新と削除を禁止する（I4．U14）．
    - Settings → Rules → Rulesets → New ruleset → New tag ruleset で作る．Ruleset name は `version-tags` などとし，Enforcement status は Active とする．
    - Bypass list は空のままにする．
@@ -1922,7 +1930,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | 0.10 | 強調，定理の本文，等幅の和文の実装（PDF 版と HTML 版．**実施済み**．§9.5.2，§9.5.4） | AI（著者の指示による） |
 | 1 | PoC（**実施済み**．2026-12-10．結果は §18.2，判断が必要な事項は U27〜U37）：使い捨ての試験サイトで，未解決の事項（P1，P2，P4〜P8，P10〜P12，P14，P18）を検証する（P3 は実装済み，P9 は不要．PDF エンジンは LuaLaTeX に決定済み．T5） | AI（著者の指示による） |
 | 2 | 骨格の実装：`_quarto.yml`，種別ディレクトリ，一覧，about，policies，404，テーマ，`_language.yml`，template partial，CI（ビルドと検査のみ．デプロイは無効にしておく．SHA-256 形式での動作を確かめる．P19）（**実施済み**．2026-12-10〜11．一覧，ナビゲーション，論考の共通設定，書体，版の公開履歴，研究ノートの告知，404 ページ，CI を実装した．CI を push し，SHA-256 形式のリポジトリでのビルドと検査を確かめた（P19 の一部）．「著者について」の本文は後回しにし，空のページのまま進める（U41）） | AI（著者の指示による） |
-| 3 | 公開の準備：GitHub と DNS の設定（§13.4），デプロイの有効化（**一部実施**：§13.4 の手順 1．2026-12-10） | 著者 |
+| 3 | 公開の準備：GitHub と DNS の設定（§13.4），デプロイの有効化（**一部実施**：§13.4 の手順 1〜5．2026-12-10〜11） | 著者 |
 | 4 | 最初のコンテンツの公開 | 著者 |
 | 5 | 検査の自動化（F1 から F3） | AI（著者の指示による） |
 
@@ -2058,3 +2066,4 @@ GitHub
 | 2026-12-11 | 「著者について」の本文を後回しにし，空のページのまま公開してよいことを決定した（U41）．これにより段階 2 を実施済みとした（§19） |
 | 2026-12-11 | `cryolite.net` の DNS の現状の確認の結果を記録し（U16），`www` の扱いを決定した（U15．apex に転送する）．あわせて §6.6，§13.4 を更新した |
 | 2026-12-11 | 版タグの名前と保護を決定した（U14．`articles/<slug>/vX.Y`，tag ruleset で更新と削除を禁止する）．あわせて §4，§11.5，§11.6，§13.4 を更新した |
+| 2026-12-11 | §13.4 の手順 2〜5 の結果を記録した（著者が実施．ドメインの検証，DNS のレコードの追加，独自ドメイン，Enforce HTTPS．手順 5 は初めから設定済みだった）．実施の順序を GitHub の文書に合わせて注記し，Route 53 のホストゾーンの構成，DNS と証明書と転送の確認結果を記録した．あわせて §3.3，§13.4，§19 を更新した |

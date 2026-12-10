@@ -11,6 +11,10 @@ quarto-required: "1.11.9"
 
 lang: ja
 
+# 日付の表示形式（_design/architecture.md §8.1．U36）．HTML の表題部と一覧も ISO 形式（2027-01-15）にし，
+# PDF（front matter の値をそのまま表示する）と揃える．
+date-format: iso
+
 # 引用（_design/architecture.md §9.4）．
 # - 標準の引用スタイルは Chicago Manual of Style 18th edition (author-date)．
 #   日本語の文書でも英語の表記規約で引用と参考文献を整形するため，ロケールだけを改変した

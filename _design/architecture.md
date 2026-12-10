@@ -351,6 +351,7 @@ cryolite.github.io/
 ### 8.1 共通規則
 
 - 日付は `YYYY-MM-DD` の形で直接書く．`today`，`now`，`last-modified` は使わない．これらはビルドした時刻やファイルの更新日時に依存し，CI ではリポジトリを取得した時刻になってしまう（§3.1）．
+- 日付の表示形式は ISO 形式（「2027-01-15」）とする（U36．2026-12-10 決定）．`_quarto.yml` の `date-format: iso` で，HTML の表題部と一覧も PDF（front matter の値をそのまま表示する）と同じ形式になる（§3.3 の 43）【実験】．
 - 著者の表記は「Cryolite」とする（U1）．一語の筆名なので `name.literal` で書く．所属と ORCID は記載しない（U1．2026-12-10 決定）．共著者など姓名を持つ人物は `family` と `given` に分けて書く（T10）．
 - 日本語名の共著者は，`family` と `given` に加えて，`literal` に「姓 名」の順の表記を書く（U31．2026-12-10 決定）．Quarto は `family` と `given` から「名 姓」の順の表記を作るので，`literal` がないと表題部，`citation_author` メタタグ，PDF の著者名が「太郎 試験」となる（§3.3 の 39）．`literal` を書くと，Quarto が生成するこの文書の BibTeX では姓と名の区別がなくなる．例：
 
@@ -466,7 +467,7 @@ number-sections: true       # （未実装）
 - `csl`（版を持たない文書の既定の CSL），`link-citations: true`（§9.4）
 - `format.html`：Bootstrap テーマと `assets/styles.scss`
 
-現在の `_quarto.yml` には，`project.type`，`project.resources`，`quarto-required`，`lang`，`csl`，`link-citations`，`license`，`copyright`，`website.site-url`，`website.page-footer`，`format.html.theme`（Quarto の既定の Bootstrap テーマ `default` に `assets/styles.scss` を重ねる），`filters`（Quarto の処理の後に `_templates/html/theorem-cjk.lua` を実行する．§9.5.4），`crossref.sec-prefix` と `crossref.eq-prefix`（空にする．§9.3），`crossref.title-delim`（空にする．§9.5.3）だけを実装してある．その他の項目は，サイトの骨格を実装する段階で追加する．
+現在の `_quarto.yml` には，`project.type`，`project.resources`，`quarto-required`，`lang`，`date-format`（`iso`．§8.1），`csl`，`link-citations`，`license`，`copyright`，`website.site-url`，`website.page-footer`，`format.html.theme`（Quarto の既定の Bootstrap テーマ `default` に `assets/styles.scss` を重ねる），`filters`（Quarto の処理の後に `_templates/html/theorem-cjk.lua` を実行する．§9.5.4），`crossref.sec-prefix` と `crossref.eq-prefix`（空にする．§9.3），`crossref.title-delim`（空にする．§9.5.3）だけを実装してある．その他の項目は，サイトの骨格を実装する段階で追加する．
 
 ---
 
@@ -1817,7 +1818,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | U33 | 独自の定理型（「原則」など）の方式（P4） | **決定（2026-12-10）**：使わない標準の定理型の名前を，文書ごとに `language` で変える（§9.2） |
 | U34 | サイト内検索の制約（空白区切りの複数語で検索できない．§3.3 の 40）を受け入れるか | **決定（2026-12-10）**：受け入れる（§10.2）．検索欄の入力例の文言は未定 |
 | U35 | 版の公開履歴のフィード（フィードの日付が初版の公開日になる．§3.3 の 41） | **決定（2026-12-10）**：一覧だけを置き，フィードは置かない（§10.1） |
-| U36 | 日付の表示形式（§3.3 の 43） | 選択肢：ISO 形式（`date-format: iso`．HTML と PDF で一致する），HTML の既定（「2027年1月15日」）に PDF も揃える方法を検討する |
+| U36 | 日付の表示形式（§3.3 の 43） | **決定（2026-12-10）**：ISO 形式（`date-format: iso`．§8.1） |
 | U37 | 傍注を使うか（P12） | 著者が試験用のページをブラウザで見て決める |
 
 ### 18.2 PoC で検証する事項
@@ -1988,3 +1989,4 @@ GitHub
 | 2026-12-10 | 独自の定理型の方式を決定（U33）．§9.2，U33 と原稿テンプレートを更新した |
 | 2026-12-10 | サイト内検索の制約を受け入れることを決定（U34）．§10.2，U34 を更新した |
 | 2026-12-10 | 版の公開履歴の扱いを決定（U35．一覧だけを置き，フィードは置かない）．§10.1，U35 を更新した |
+| 2026-12-10 | 日付の表示形式を決定（U36．ISO 形式）．`_quarto.yml` に反映した．あわせて §8.1，§8.5，U36 を更新した |

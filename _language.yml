@@ -21,8 +21,11 @@ ja:
   cryolite-version-url: "この版の固定 URL"
   cryolite-snapshot-notice: "このページは，この文献の特定の版を固定して公開するものであり，公開後に内容を変更しない．"
   cryolite-snapshot-latest: "最新版を見る"
+  # 研究ノートの告知（U13，U41．2026-12-10 に著者が文案から選んだ）．平文で書く（リンクや Markdown は使えない）．
+  cryolite-note-notice: "この研究ノートは，未完成の着想や検討の記録であり，予告なく改訂される．版番号を持たないので，過去の時点の内容は，GitHub 上の原稿の変更履歴で確かめられる．"
 en:
   cryolite-version: "Version"
   cryolite-version-url: "Permanent URL of this version"
   cryolite-snapshot-notice: "This page is a fixed copy of a specific version of this document. Its content is not changed after publication."
   cryolite-snapshot-latest: "View the latest version"
+  cryolite-note-notice: "This research note records unfinished ideas and work in progress, and may be revised without notice. It has no version number; earlier states can be found in the change history of its source on GitHub."

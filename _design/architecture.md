@@ -154,6 +154,7 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 56. **Quarto は，404 ページ（`404.qmd`）のサイト内のリンクと資源を，サイトの根からの絶対パスで出力する．** 本文のリンクは `/./articles/index.html`，スタイルシートとスクリプトは `/site_libs/…` となり，`quarto:offset` は `/` になる．存在しない深い階層の URL（`/articles/no-such-work/v9.9/`）に 404 ページを返す試験用のサーバーで，表示とリンクが正しいことを確かめた．404 ページは，検索の索引（`search.json`）とサイトマップに含まれない【実験：2026-12-10】．サイトをドメインの根（`https://cryolite.net/`）で公開する前提で成り立つ．→ §10.4．
 57. **GitHub Pages は，デプロイが 1 つもない状態でも，独自ドメインの設定と HTTPS の証明書の発行ができた．** 公開元を GitHub Actions にし，以前の Jekyll 版を取り下げ，ワークフローのデプロイを止めた状態で，独自ドメイン `cryolite.net` を設定し，DNS のレコードを加えると，Let's Encrypt の証明書（`cryolite.net` と `www.cryolite.net`）が発行された．`https://cryolite.net/` は 404 を返し，`www` からは `https://cryolite.net/` に転送された．Enforce HTTPS を有効にしても，`http://cryolite.net/` は転送されずに 404 を返した【実験：2026-12-11】．同じ日に，デプロイを有効にして最初のデプロイが済んだ後には，`http://cryolite.net/` は `https://cryolite.net/` に 301 で転送された．デプロイがなかったためか，設定の反映に時間がかかったためかは分からない【実験：2026-12-11】．→ §13.4．
 58. **Quarto が生成する Bootstrap のスタイルシートは，ローカルのビルドと CI のビルドとで規則の並び順が違った．** 同じコミットを，ローカル（Ubuntu 26.04 / WSL 2）と CI（`ubuntu-26.04` のランナー）で `quarto render --to html` でビルドすると，`site_libs/bootstrap/bootstrap-<ハッシュ>.min.css` の大きさと規則の集合は同じだったが，bslib の規則（`.bslib-…`，`.tab-content>….html-fill-container` など）の位置が違い，このためファイル名のハッシュも違った．HTML は，このファイル名を除いて一致した．原因は調べていない．サイトマップの日時（`lastmod`），検索の索引（`search.json`）の項目の並び順，フィードの生成日時（`lastBuildDate`）も，ビルドのたびに変わる【実験：2026-12-11】．→ §13.4．
+59. **要旨（`abstract`）の見出しは，日本語の文書では HTML も PDF も「概要」になる．** HTML は Quarto の日本語の語（`section-title-abstract`）による．PDF は jlreq の `\abstractname` による．front matter の `abstract-title` で変わるのは HTML だけだった．プリアンブルで `\abstractname` を定義し直しても，Quarto が読み込む babel（`provide=*`）が文書の開始時に日本語の見出しの語を設定し直すので，「概要」のままだった．babel の `\setlocalecaption{japanese}{abstract}{…}` なら変えられたが，英語の文書（`lang: en`）では日本語の言語が読み込まれないためエラーになり，`\captionsjapanese` が定義されている場合に限ると，日本語の文書は「要旨」，英語の文書は「Abstract」になった【実験：2026-12-11】．→ §9.2，§9.5.3，U44．
 
 ---
 
@@ -548,6 +549,7 @@ number-sections: true
   | 一覧の並べ替えの既定 | デフォルト | 既定 | `listing-page-order-by-default` |
   | 検索ボタン | サーチ | 検索 | `search-label` |
   | 検索欄の入力例 | （空） | 調べたい語句を 1 つ入力 | `search-text-placeholder`（§10.2） |
+  | 要旨の見出し | 概要 | 要旨（U44．2026-12-11 決定） | `section-title-abstract`（PDF 版はプリアンブル．§9.5.3） |
   | 節の参照 | セクション 1.1 | 1.1 節（語は原稿に書く．§9.3） | `_quarto.yml` の `crossref.sec-prefix: ""` |
   | 式の参照 | 式 1 | 式 (1)（語と括弧は原稿に書く．§9.3） | `_quarto.yml` の `crossref.eq-prefix: ""` |
 
@@ -852,7 +854,7 @@ PDF 版は LuaLaTeX で生成する．和文組版には LuaTeX-ja を，書体�
 | ファイル | 役割 |
 | --- | --- |
 | `articles/_metadata.yml` の `format.pdf` | 共通の PDF 設定：`pdf-engine: lualatex`，`documentclass: jlreq`，`classoption: [paper=a4, fontsize=11pt]`，`indent: true`，`callout-icon: false`，`latex-auto-install: false`，`include-in-header`，`template-partials` |
-| `_templates/latex/preamble.tex` | フォント，等幅の和文の字送り，版面，厳格さ，強調と定理の本文，数式，URL の補助 |
+| `_templates/latex/preamble.tex` | フォント，等幅の和文の字送り，版面，厳格さ，強調と定理の本文，数式，URL の補助，要旨の見出し |
 | `_templates/latex/after-body.tex` | 奥付（§11.8，§15.5） |
 | `_templates/latex/ja-punct.lua` | 和文に接する「…」「—」を和文の書体で組ませる Lua フィルタ（U27．HTML 版も．U5） |
 | `_templates/latex/title.tex` | 表題部（版番号，初版公開日，この版の公開日．§11.8．U30） |
@@ -879,6 +881,7 @@ PDF 版は LuaLaTeX で生成する．和文組版には LuaTeX-ja を，書体�
 - **図表の見出しの区切り**（U29．2026-12-10 決定）：番号と見出しを空白で区切る（§3.3 の 37）．PDF は「表 1　見出し」（全角の空白．プリアンブルで caption パッケージの区切りを定義する），HTML は「表 1 見出し」（`crossref.title-delim: ""` による半角の空白）になる【実験】．
   - `title-delim` を空にすると，Quarto は LaTeX で `\captionsetup{labelsep=none}` とするので，プリアンブルで文書の開始時に設定し直す【実験】．
   - 英語の文書の PDF でも，区切りは全角の幅の空白になる．
+- **要旨の見出し**（U44．2026-12-11 決定）：日本語の文書の要旨の見出しを「要旨」とする．jlreq と babel の既定は「概要」である（§3.3 の 59）．babel が文書の開始時に見出しの語を設定し直すので，プリアンブルで babel の言語ごとの設定（`\setlocalecaption{japanese}{abstract}{要旨}`）を使う．英語の文書ではこの命令がエラーになるので，日本語の言語が読み込まれている場合（`\captionsjapanese` が定義されている場合）に限る．英語の文書の見出しは「Abstract」のままである【実験】．
 
 #### 9.5.4 強調と定理の本文（P17，U24．2026-12-10 決定）
 
@@ -1914,6 +1917,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | U41 | ホーム，著者について，404 の本文と，研究ノートの告知の文言 | **決定（2026-12-10）**：著者が書く．依頼があれば AI が文案を提案する．404 の本文と研究ノートの告知の文言は，AI の文案から著者が選んだ（2026-12-10．§8.4，§10.4）．「著者について」の本文は後回しにし，空のページのまま公開してよい（2026-12-11 決定）．ホームの本文は任意である |
 | U42 | SNS 用の既定画像（`website.image`）とファビコン | **決定（2026-12-10）**：当面は置かない（§10.3） |
 | U43 | 学術文献の体裁を取る文献の種別の名前と URL | **決定（2026-12-11）**：日本語の種別名を「著作」から「論考」に，ディレクトリと URL を `works` から `articles` に変える（§5.2）．原稿テンプレートのディレクトリも `work` から `article` に変える |
+| U44 | 要旨の見出しの語 | **決定（2026-12-11）**：日本語の文書の要旨（`abstract`）の見出しを，既定の「概要」から「要旨」に変える．原稿テンプレートと §8 の front matter の表も「要旨」と呼んでいる．HTML 版は `_language.yml`，PDF 版はプリアンブルで指定する（§9.2，§9.5.3） |
 
 ### 18.2 PoC で検証する事項
 
@@ -2110,3 +2114,4 @@ GitHub
 | 2026-12-11 | デプロイを有効にした（著者の指示による）．ワークフローの `deploy` ジョブを，成果物を作るときと同じ条件（main への push と，main での手動の実行）で実行するようにした．これにより段階 3 を実施済みとした．あわせて §7，§13.2，§19 を更新した |
 | 2026-12-11 | 最初のデプロイの結果を記録した（Pages のデプロイの成功，`http://cryolite.net/` から HTTPS への転送，配信された内容とローカルのビルドとの比較）．P19 のうち Pages のデプロイを確かめた（その他の道具は導入するときに確かめる）．あわせて §3.3，§12.6，§13.4，P19，§19 を更新した |
 | 2026-12-11 | 版スナップショットを作る補助スクリプト（`scripts/make-snapshot.ts`）を実装した（§14 の 5．著者の指示による）．版の検査スクリプトの関数を共有するため，その関数を公開した（検査の動作は変えていない）．PDF の出力先と，サイト全体のビルドで PDF が消えること，中間ファイルが論考ディレクトリに残る場合があることを記録した．あわせて §7，§11.6，§11.7，§14，§19 を更新した |
+| 2026-12-11 | 日本語の文書の要旨の見出しを「概要」から「要旨」に変えることを決定し（U44），HTML 版（`_language.yml`）と PDF 版（プリアンブル）に実装した．あわせて §3.3，§9.2，§9.5.3，§18.1 を更新した |

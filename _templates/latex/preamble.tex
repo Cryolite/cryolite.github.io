@@ -166,6 +166,15 @@ end
 \fvset{breaklines, breakanywhere, breakpreferspaces, breaknonspaceingroup}
 \AtBeginDocument{\RecustomVerbatimEnvironment{verbatim}{Verbatim}{}}
 
+% ===== 要旨の見出し（U44．2026-12-11 決定）=====
+% 日本語の文書の要旨の見出しを「要旨」とする（jlreq と babel の既定は「概要」．_design/architecture.md §9.5.3）．
+% HTML 版は _language.yml の section-title-abstract で指定する．
+% babel は文書の開始時に見出しの語を設定し直すので，\abstractname を直接は変えず，babel の言語ごとの設定を使う．
+% 英語の文書では日本語の言語が読み込まれず，この命令がエラーになるので，読み込まれている場合に限る．
+\makeatletter
+\@ifundefined{captionsjapanese}{}{\setlocalecaption{japanese}{abstract}{要旨}}
+\makeatother
+
 % ===== URL =====
 % Pandoc はメタデータの値を LaTeX 用にエスケープする（_ を \_ に，# を \# になど）．
 % 奥付（after-body.tex）で URL をリンクとして出力するために，エスケープを元に戻す（cryolite_url）．

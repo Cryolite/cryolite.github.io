@@ -1,0 +1,110 @@
+# サイトのビルド，検査，デプロイ（_design/architecture.md §13）．
+# - main への push と PR で，版の検査とサイトのビルド（HTML だけ）を行い，警告があれば失敗にする．
+# - デプロイは段階 3（§19）で有効にする．それまでは deploy ジョブを実行しない．
+# - アクションはコミット SHA で固定し，タグ名をコメントに書く（§12.2）．
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+# shell を明示すると，GitHub Actions は bash を -eo pipefail で実行する．
+# quarto render の出力を tee に渡しても，レンダリングの失敗でステップが失敗する．
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # 版の検査で，比較の基準のコミットを参照するため
+          persist-credentials: false
+
+      - name: Show Git and repository object format
+        run: |
+          git --version
+          git rev-parse --show-object-format
+          git log -1 --format='%H %s'
+
+      # Quarto の版は _quarto.yml の quarto-required から読む（版の指定を 1 か所にまとめる．§12.2）．
+      - name: Read the Quarto version
+        id: quarto
+        run: |
+          version="$(sed -n 's/^quarto-required: *"\([0-9.]*\)"$/\1/p' _quarto.yml)"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error file=_quarto.yml::quarto-required から Quarto の版を読み取れない．"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
+        with:
+          version: ${{ steps.quarto.outputs.version }}
+
+      # 版の検査（§11.7）．PR では統合先のブランチと，main への push では push 前のコミットと比べる．
+      # push 前のコミットがない場合（すべて 0 の ID）や手動の実行では，HEAD と比べる．
+      - name: Check versions
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base=""
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            base="origin/$BASE_REF"
+          elif [[ "$EVENT_NAME" == "push" && -n "$BEFORE" && ! "$BEFORE" =~ ^0+$ ]]; then
+            base="$BEFORE"
+          fi
+          if [[ -n "$base" ]]; then
+            quarto run scripts/check-versions.ts --base "$base"
+          else
+            quarto run scripts/check-versions.ts
+          fi
+
+      - name: Render the site (HTML only)
+        run: quarto render --to html 2>&1 | tee render.log
+
+      # レンダリングの警告をエラーとして扱う（§13.3）．未解決の相互参照
+      # （WARNING … Unable to resolve crossref）と引用（[WARNING] Citeproc: citation … not found）を含む．
+      # 対象の文書がまだない一覧の警告（WARN: The listing in '…' using the following contents:）だけは許す．
+      - name: Fail on rendering warnings
+        run: |
+          sed 's/\x1b\[[0-9;]*m//g' render.log > render.txt
+          if grep -n 'WARN' render.txt | grep -v -E "WARN: The listing in '[^']*' using the following contents:$"; then
+            echo "::error::レンダリングで警告が出た（上記）．"
+            exit 1
+          fi
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: _site
+
+  deploy:
+    # デプロイは段階 3（_design/architecture.md §19）で，GitHub と DNS の設定（§13.4）の後に有効にする．
+    # 有効にするときは，次の行を if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' にする．
+    if: false
+    needs: build
+    runs-on: ubuntu-26.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

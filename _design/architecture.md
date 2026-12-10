@@ -145,6 +145,7 @@ Cryolite 個人による継続的な学術的・知的出版のための基盤�
 47. **一覧の `contents` のパターンが `*` で始まると，どの深さのディレクトリにも一致する．** `works/index.qmd` の `contents: "*/index.qmd"` は，各著作の最新版に加えて版スナップショット（`works/<slug>/v<版>/index.qmd`）にも一致した．`"./*/index.qmd"` と書くと直下のディレクトリだけに一致する．ホームの `"works/*/index.qmd"` のようにディレクトリ名で始まるパターンは，そのディレクトリの直下だけに一致する【実験】．→ §10.1．
 48. **フィードはページ単位で作られ，ページ内のすべての一覧の項目を含む．** `feed` を 1 つ目の一覧だけに指定しても，同じページの 2 つ目の一覧の項目もフィードに入った．フィードには `website.title`（または `feed.title`）が必要で，ないと警告を出してフィードを作らない【実験】【Quarto 1.11.9 のソース】．→ §10.1，U38，U39．
 49. **種別のディレクトリの `_metadata.yml` で与えた著者は，そのディレクトリの一覧ページ（`index.qmd`）にも継承され，表題部に「著者」欄が出る．** 一覧ページの front matter で `author: []` や `author: ""` としても消えず，`null` と `false` はメタデータの検証エラーになる【実験】．→ U40．
+50. **一覧の対象の文書がないと，Quarto は警告を出す（`WARN: The listing in '…' using the following contents: … doesn't match any files or folders.`）．** サイトのビルドは成功する．また Quarto は，サイトをレンダリングすると `.gitignore` に `**/*.quarto_ipynb` を加える【実験】．→ §13.3．
 51. **HTML 版の定理の本文の欧文は，欧文の字形を斜体を持つフォントから取る場合だけ斜体になる．** 定理の本文には `font-synthesis-style: none` を指定している（和文の疑似斜体を防ぐため．§9.5.4）．Windows 11 の Chrome（2026-12-10）では，Quarto の既定の書体の指定（Bootstrap の `system-ui` 始まり）と，和文フォントを先頭に置いた指定のどちらでも，定理の本文の欧文が正体になった．欧文フォント（Segoe UI，Times New Roman）を先頭に置くと斜体になった．その場合，和文に接する「……」は欧文の字形（ベースラインの点）になる【実験】．→ U5．
 
 ---
@@ -331,7 +332,7 @@ cryolite.github.io/
 │   └── test-typesetting.sh     # 組版テスト（実装済み．§9.5.6）
 ├── _freeze/                    # 計算を伴う文書を導入した場合のみ（コミットする）
 ├── _design/architecture.md     # 本書
-├── .github/workflows/          # ビルドとデプロイ
+├── .github/workflows/publish.yml  # 版の検査，ビルド，デプロイ（実装済み．デプロイは段階 3 まで無効．§13.2）
 ├── .gitignore                  # _site/，.quarto/ を除外
 ├── LICENSES/                   # ライセンス文（MIT.txt，CC-BY-4.0.txt．改変しない．§15.3）
 ├── LICENSE                     # LICENSES/CC-BY-4.0.txt の複製（GitHub での表示用．§15.3）
@@ -1146,7 +1147,7 @@ quarto run scripts/check-versions.ts --base <ref>  # <ref> と作業ツリーを
 - **実装の選択**：TypeScript で書き，`quarto run` で実行する．Quarto に同梱の Deno で動き，YAML の解析には Quarto が同梱する `stdlib/yaml` を使う．新しい依存は増えず，検査の環境も Quarto の版の固定によって固定される．§14 の方針どおり，Python は使わない．
 - **検証**：試験用のリポジトリで 15 の事例を確かめた【実験】．引用符のない版番号，先頭のゼロ，版の飛び越し，MINOR を戻さない MAJOR の繰り上げ，版を作らない本文の変更，固定 URL の誤り，付帯設定の欠落，PDF の欠落，公開済みの版の変更などをすべて検出した．付帯設定だけの変更と，版のない下書きは合格した．
 - **検証（V9，V10）**：CSL の `/` 始まりの指定，`csl` の欠落，著作の CSL の複製の改変，`assets/csl/` の CSL の改変，ディレクトリ外の `bibliography` をすべて検出した．新しい CSL を別のディレクトリに加えることは許された【実験】．
-- **CI への組み込み**（ワークフローの実装時）：PR では `--base` に統合先のブランチを，main への push では push 前のコミット（`github.event.before`）を指定する．比較のため，リポジトリの履歴を取得しておく必要がある．ブランチの最初の push のように push 前のコミットがない場合の扱いは，ワークフローの実装時に決める．
+- **CI への組み込み**（実装済み．§13.2）：PR では `--base` に統合先のブランチを，main への push では push 前のコミット（`github.event.before`）を指定する．比較のため，リポジトリの履歴をすべて取得する．push 前のコミットがない場合（すべて 0 の ID）と手動の実行では，`--base` を付けずに HEAD と比べる．
 
 ### 11.8 版の表示
 
@@ -1295,6 +1296,7 @@ CI での手順の概略（PDF の検査ジョブを追加するとき．F2）�
   - SHA-256 形式のリポジトリで，比較の基準（`--base`）に省略した ID や `HEAD~10` を指定して動作した．
   - 試験のために CSL のファイルを変更すると，V10 として検出した．
 - **未確認**：GitHub Actions（`actions/checkout` など），Pages のデプロイ，ruleset によるタグの保護，その他の道具が SHA-256 形式のリポジトリで動作するか．CI とデプロイを実装するときに確かめる（P19）．
+  - `actions/checkout` v7.0.1 のソースは，GitHub の API でリポジトリの形式を調べ，SHA-256 形式なら `git init --object-format=sha256` で作業用のリポジトリを作る【ソースの確認：`src/git-source-provider.ts`，`src/git-command-manager.ts`．2026-12-10】．実際の動作は，CI を push した後に確かめる．ワークフローは，Git の版とリポジトリの形式（`git rev-parse --show-object-format`）をログに出す．
 
 ---
 
@@ -1304,65 +1306,42 @@ CI での手順の概略（PDF の検査ジョブを追加するとき．F2）�
 
 GitHub Pages の公開元を「GitHub Actions」にする．`actions/upload-pages-artifact` と `actions/deploy-pages` を使い，ビルドの成果物を直接デプロイする（T1）．
 
-### 13.2 ワークフローの概略（実装時に確定する）
+### 13.2 ワークフロー（2026-12-10 実装．デプロイは段階 3 まで無効）
 
-```yaml
-name: Publish
-on:
-  push:
-    branches: [main]
-  pull_request:          # PR ではビルドと検査だけを行う
-  workflow_dispatch:
-permissions:
-  contents: read
-concurrency:
-  group: pages-${{ github.ref }}
-  cancel-in-progress: false
-jobs:
-  build:
-    runs-on: ubuntu-26.04
-    steps:
-      - uses: actions/checkout@<SHA>                  # v7.0.1
-        with:
-          fetch-depth: 0                              # 版の検査で比較の基準を参照するため
-      - id: quarto
-        run: echo "version=$(sed -n 's/^quarto-required: *"\(.*\)"$/\1/p' _quarto.yml)" >> "$GITHUB_OUTPUT"
-      - uses: quarto-dev/quarto-actions/setup@<SHA>   # v2.2.0
-        with:
-          version: ${{ steps.quarto.outputs.version }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Check versions                          # 版の検査（§11.7）
-        run: quarto run scripts/check-versions.ts --base "${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}"
-      - name: Render (HTML only)
-        shell: bash                                   # pipefail を有効にするため明示する
-        run: quarto render --to html 2>&1 | tee render.log
-      - name: Fail on unresolved cross-references or citations
-        run: "! grep -E 'WARN' render.log"            # 検出条件は実装時に精査する
-      - uses: actions/upload-pages-artifact@<SHA>     # v5.0.0
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: _site
-  deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
-    runs-on: ubuntu-26.04
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@<SHA>              # v5.0.1
-```
+ワークフローは `.github/workflows/publish.yml` である．
+
+| 項目 | 内容 |
+| --- | --- |
+| 起動の条件 | main への push，PR，手動の実行（`workflow_dispatch`） |
+| 権限 | 既定は `contents: read`．デプロイのジョブだけ `pages: write` と `id-token: write` |
+| ランナー | `ubuntu-26.04`（§12.2） |
+| シェル | `defaults.run.shell: bash` とし，`-eo pipefail` で実行させる．`quarto render … \| tee` でもレンダリングの失敗でステップが失敗する |
+| 取得 | `actions/checkout` v7.0.1（`fetch-depth: 0`．版の検査で比較の基準のコミットを参照するため．`persist-credentials: false`） |
+| Quarto | `_quarto.yml` の `quarto-required` を読み取り，`quarto-dev/quarto-actions/setup` v2.2.0 の `version` に渡す．このアクションは指定した版の配布物を GitHub のリリースから取得する．トークンは要らない【ソースの確認】 |
+| 版の検査 | PR では `origin/<統合先のブランチ>` と，main への push では push 前のコミット（`github.event.before`）と比べる．push 前のコミットがない場合（すべて 0 の ID）と手動の実行では，`--base` を付けずに HEAD と比べる（§11.7） |
+| ビルド | `quarto render --to html`．ログを保存する |
+| 警告の検査 | §13.3 |
+| 成果物 | main への push でだけ，`actions/upload-pages-artifact` v5.0.0 で `_site` を Pages 用の成果物にする |
+| デプロイ | `actions/deploy-pages` v5.0.1．段階 3（§19）で GitHub と DNS を設定するまで，ジョブを `if: false` で無効にしておく |
+| 並行の制御 | `concurrency.group: publish-${{ github.ref }}`，`cancel-in-progress: false` |
+
+アクションは，タグが指すコミットの ID で固定した（2026-12-10 に `git ls-remote` で確認．いずれも軽量タグ）．
+
+| アクション | タグ | コミット ID |
+| --- | --- | --- |
+| `actions/checkout` | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| `quarto-dev/quarto-actions`（`setup`） | v2.2.0 | `8a96df13519ee81fd526f2dfca5962811136661b` |
+| `actions/upload-pages-artifact` | v5.0.0 | `fc324d3547104276b827a68afc52ff2a11cc49c9` |
+| `actions/deploy-pages` | v5.0.1 | `368f82528645a54fb793d4d04e342629a3f51346` |
 
 ### 13.3 ビルド時の検査
 
 1. レンダリングが失敗したら停止する（既定の動作）．
-2. 未解決の相互参照と引用の警告をエラーとして扱う．存在しない文献キーや参照ラベルは，捏造や誤記の兆候でもあるからである．
-3. 版の検査（`scripts/check-versions.ts`．§11.7）．
+2. 未解決の相互参照と引用の警告をエラーとして扱う．存在しない文献キーや参照ラベルは，捏造や誤記の兆候でもあるからである（実装済み）．
+   - ビルドのログから色の制御文字を除き，`WARN` を含む行があれば失敗にする．未解決の相互参照は `WARNING (…) Unable to resolve crossref @…`，見つからない引用キーは `[WARNING] Citeproc: citation … not found` と出力される【実験】．
+   - 対象の文書がまだない一覧の警告（`WARN: The listing in '…' using the following contents:`．§3.3 の 50）だけは許す．
+   - 試験：存在しない節，定理，図の参照と引用キーを含む文書で失敗し，それを除くと合格した【実験】．
+3. 版の検査（`scripts/check-versions.ts`．§11.7．実装済み）．
 
 ### 13.4 GitHub と DNS の設定（著者が実施する．AI は行わない）
 
@@ -1397,7 +1376,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | 1 | `_language.yml`（独自の UI 文字列は**実装済み**） | UI 文字列を学術文書の慣行に合わせる．版の表示の語を与える | Quarto 標準機能 |
 | 2 | template partial（HTML の表題部と PDF の表題部は**実装済み**） | 版番号，改訂日，版の告知，日本語の著者名順を表示する（§11.8） | Quarto の部品を複製し，追加・変更部分を目印で囲んだもの |
 | 3 | `assets/styles.scss`（強調と定理の本文の字形は**実装済み**．§9.5.4） | 日本語の組版を最小限調整する．強調と定理の本文の字形を PDF 版に揃える | Quarto 標準機能（テーマに重ねる SCSS） |
-| 4 | CI の警告検出 | 未解決の参照を検出する（要件 2，10） | 数行のシェル |
+| 4 | CI の警告検出（**実装済み**．§13.3） | 未解決の参照を検出する（要件 2，10） | ワークフローの中の数行のシェル |
 | 5 | 版スナップショット作成の補助スクリプト | 複製と配置の誤りを防ぐ（要件 6） | 複製と検査だけを行う小規模なスクリプト |
 | 6 | 版の検査スクリプト `scripts/check-versions.ts`（**実装済み**） | 版管理規約，不変条件 I1，I3，I5，CSL の固定と非改変を確かめる（要件 5，6．§9.4，§11.7） | TypeScript を Quarto 同梱の Deno で実行する（`quarto run`）．追加の依存はない |
 | 7 | `_templates/latex/after-body.tex`（**実装済み**） | PDF 版の末尾に奥付（版，公開日，固定 URL，著作権，ライセンス）を出力する（§11.8，§15.5） | Quarto の中身が空の部品 `after-body.tex` を置き換えたもの |
@@ -1863,7 +1842,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 
 | # | 事項 |
 | --- | --- |
-| F1 | CI での版の検査（`scripts/check-versions.ts` の組み込み）と，不変条件 I2（版タグとの一致）の検査の追加 |
+| F1 | 不変条件 I2（版タグとの一致）の検査の追加．CI での版の検査（`scripts/check-versions.ts` の組み込み）は実装済み（§13.2） |
 | F2 | PR の時点で PDF の組版テスト（`scripts/test-typesetting.sh`）を実行する CI のジョブ（§12.5） |
 | F3 | リンク切れの検査 |
 | F4 | 計算を伴う文書の実行環境の管理 |
@@ -1888,7 +1867,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | 0.9 | PDF の書体と組版の実装（LuaLaTeX．**実施済み**．§9.5，§12.5） | AI（著者の指示による） |
 | 0.10 | 強調，定理の本文，等幅の和文の実装（PDF 版と HTML 版．**実施済み**．§9.5.2，§9.5.4） | AI（著者の指示による） |
 | 1 | PoC（**実施済み**．2026-12-10．結果は §18.2，判断が必要な事項は U27〜U37）：使い捨ての試験サイトで，未解決の事項（P1，P2，P4〜P8，P10〜P12，P14，P18）を検証する（P3 は実装済み，P9 は不要．PDF エンジンは LuaLaTeX に決定済み．T5） | AI（著者の指示による） |
-| 2 | 骨格の実装：`_quarto.yml`，種別ディレクトリ，一覧，about，policies，404，テーマ，`_language.yml`，template partial，CI（ビルドと検査のみ．デプロイは無効にしておく．SHA-256 形式での動作を確かめる．P19）（**実施中**．2026-12-10 開始．一覧，ナビゲーション，著作の共通設定を実装した．判断が必要な事項は U5，U7，U8，U10，U13，U20，U38〜U42） | AI（著者の指示による） |
+| 2 | 骨格の実装：`_quarto.yml`，種別ディレクトリ，一覧，about，policies，404，テーマ，`_language.yml`，template partial，CI（ビルドと検査のみ．デプロイは無効にしておく．SHA-256 形式での動作を確かめる．P19）（**実施中**．2026-12-10 開始．一覧，ナビゲーション，著作の共通設定，CI を実装した．判断が必要な事項は U5，U7，U8，U10，U13，U20，U38〜U42） | AI（著者の指示による） |
 | 3 | 公開の準備：GitHub と DNS の設定（§13.4），デプロイの有効化 | 著者 |
 | 4 | 最初のコンテンツの公開 | 著者 |
 | 5 | 検査の自動化（F1 から F3） | AI（著者の指示による） |
@@ -2007,3 +1986,4 @@ GitHub
 | 2026-12-10 | 傍注を使わないことを決定（U37）．§9.1，U37，P12 を更新した |
 | 2026-12-10 | 検索欄の入力例の文言を決定（U34．「調べたい語句を 1 つ入力」）．`_language.yml` に反映した．あわせて §9.2，§10.2，U34 を更新した |
 | 2026-12-10 | 段階 2（骨格の実装）を始めた．種別ごとの一覧ページ，ホームの新着の一覧，方針の一覧，著者についてのページ，ナビゲーションバー，SNS 用のメタデータ，原稿へのリンク，著作の `google-scholar` と `number-sections` を実装した．§10.1 の著作一覧のパターンの記述の誤りを訂正した（`*/index.qmd` は版スナップショットにも一致する．`./*/index.qmd` とした）．判断が必要な事項を U38〜U42 として加えた．あわせて §3.3，§7，§8.3〜§8.5，§10.1，U5，U8，U10，U13，U20，§19 を更新した |
+| 2026-12-10 | CI のワークフロー（`.github/workflows/publish.yml`．版の検査，HTML のビルド，警告の検査．デプロイは段階 3 まで無効）を実装した．あわせて §3.3，§7，§11.7，§12.6，§13.2，§13.3，§14，F1，§19 を更新した |

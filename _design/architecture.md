@@ -930,7 +930,7 @@ PDF 版は LuaLaTeX で生成する．和文組版には LuaTeX-ja を，書体�
   - サンセリフ（`\mathsf`），等幅（`\mathtt`）
   - 別行立ての数式の番号と相互参照
 - **制約**：Libertinus Math には筆記体の字形の切り替え（Stylistic Set）がないので，`\mathcal` と `\mathscr` は同じ字形になる．
-- **記法の規約**：HTML 版の MathJax と共通に使える記法（`\mathbf`，`\boldsymbol`，`\mathbb`，`\mathcal`，`\mathfrak`）を使う．`\symbf` など unicode-math 固有の命令は，MathJax では使えないので原稿には書かない．`\mathscr` が MathJax で表示できるかは確かめていない（P18）．
+- **記法の規約**：HTML 版の MathJax と共通に使える記法（`\mathbf`，`\boldsymbol`，`\mathbb`，`\mathcal`，`\mathfrak`）を使う．`\symbf` など unicode-math 固有の命令は，MathJax では使えないので原稿には書かない．`\mathscr` は MathJax でも使え，HTML 版では `\mathcal` と字形が区別される（P18．2026-12-10 に著者がブラウザで確認）．ただし PDF 版では両者が同じ字形になる（上記の制約）ので，原稿で両者を別の意味に使い分けると，PDF 版では区別できない．
 
 #### 9.5.6 組版テスト
 
@@ -1370,7 +1370,7 @@ GitHub Pages の公開元を「GitHub Actions」にする．`actions/upload-page
 1. リポジトリの Settings → Pages → Build and deployment → Source を「GitHub Actions」にする（**実施済み**．2026-12-10．著者）．GitHub が勧めるワークフローの雛形は使わない（`.github/workflows/publish.yml` がある）．
    - 切り替えの前は「ブランチからのデプロイ」で，Jekyll 版が https://cryolite.github.io/ で公開されていた．切り替えた直後も公開は続いていた（§3.3 の 53）．
    - 切り替えた後の push では，Jekyll の組み立て（pages build and deployment）は動かない．デプロイのジョブも段階 3 まで無効なので，新しいデプロイは起きず，公開中のサイトは切り替えの前の最後の組み立てのまま残る（§3.3 の 53）．
-   - Jekyll 版を取り下げるには，リポジトリのトップページの「GitHub Pages」の「Your site is live at」の横の「…」から「Unpublish site」を選ぶ．今のデプロイが取り除かれる．リポジトリの設定と中身には影響せず，後でワークフローが成功すれば新しいデプロイが作られる【文書：Unpublishing a GitHub Pages site】．取り下げるかどうかは著者が決める（2026-12-10 時点では取り下げていない）．
+   - Jekyll 版を取り下げるには，リポジトリのトップページの「GitHub Pages」の「Your site is live at」の横の「…」から「Unpublish site」を選ぶ．今のデプロイが取り除かれる．リポジトリの設定と中身には影響せず，後でワークフローが成功すれば新しいデプロイが作られる【文書：Unpublishing a GitHub Pages site】．著者が「Unpublish site」で取り下げた（2026-12-10）．取り下げた後，https://cryolite.github.io/ は HTTP 404 を返した【実験】．
 2. プロフィールの設定で `cryolite.net` を検証する（TXT レコード `_github-pages-challenge-<ユーザー名>.cryolite.net`）．
 3. DNS を設定する．
    - apex の A レコードと AAAA レコードを §3.2 の値で設定する．
@@ -1861,7 +1861,7 @@ Quarto の標準機能を優先する．独自に実装するのは次のもの�
 | P15 | ~~PDF 版の参考文献表の位置と，2 行目以降の字下げ~~ 解消した（§9.5.7） |
 | P16 | ~~HTML 版で日本語の書名が擬似斜体で表示されることの抑制~~ 和文の斜体を疑似斜体とする決定（§9.5）と整合するので，抑制しない |
 | P17 | ~~HTML 版の入れ子の強調の表示~~ **決定（2026-12-10）**：PDF 版に揃え，入れ子の深さに応じて正体と斜体を交互に切り替える．太字とは独立に扱う（§9.5.4） |
-| P18 | MathJax での `\mathscr` の表示．MathJax の文書では，`\mathscr` は base パッケージにあり，追加の拡張なしで使える【文書：https://docs.mathjax.org/en/latest/input/tex/macros/index.html，2026-12-10 確認】．`\mathcal` と字形が区別されるかは，著者がブラウザで確かめる（試験用のページを作った） |
+| P18 | ~~MathJax での `\mathscr` の表示~~ 確かめた（2026-12-10）．MathJax の文書では，`\mathscr` は base パッケージにあり，追加の拡張なしで使える【文書：https://docs.mathjax.org/en/latest/input/tex/macros/index.html，2026-12-10 確認】．試験用のページで，HTML 版では `\mathcal` と字形が区別されることを著者がブラウザで確かめた．PDF 版では同じ字形になる（§9.5.5） |
 | P19 | SHA-256 形式のリポジトリでの GitHub Actions（`actions/checkout` など），Pages のデプロイ，ruleset によるタグの保護，その他の道具の動作（§12.6）．GitHub Actions のビルドと検査は確かめた（2026-12-10．§12.6）．Pages のデプロイと ruleset は段階 3 で確かめる |
 
 ### 18.3 将来の検討事項
@@ -2022,3 +2022,4 @@ GitHub
 | 2026-12-10 | サイト名と説明を決定（U38．「Cryolite’s Miscellany」）．`_quarto.yml` に反映した．サイト名のアポストロフィを U+2019 で書くことにし，その理由を §3.3 の 52 に記録した．あわせて §8.5，U38，§19 を更新した |
 | 2026-12-10 | GitHub Pages の公開元を GitHub Actions に切り替えたこと（§13.4 の手順 1．著者が実施）と，切り替えの前後の Pages の状態を記録した．最初の CI の実行の結果（SHA-256 形式のリポジトリでのビルドと検査．P19 の一部）を記録した．あわせて §3.3，§12.6，§13.4，P19，§19 を更新した |
 | 2026-12-10 | 公開元の切り替えの後の最初の push で，Jekyll の組み立てが動かず，切り替えの前の最後の組み立てが公開されたまま残ったことを記録した．あわせて §3.3，§13.4 を更新した |
+| 2026-12-10 | 著者が Jekyll 版を取り下げたこと（§13.4）と，HTML 版で `\mathscr` と `\mathcal` の字形が区別されることの確認（P18）を記録した．あわせて §9.5.5 を更新した |
